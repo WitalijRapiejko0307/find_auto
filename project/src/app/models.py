@@ -52,6 +52,8 @@ class Search(Base):
     year_from: Mapped[int | None] = mapped_column(Integer, nullable=True)
     year_to: Mapped[int | None] = mapped_column(Integer, nullable=True)
     mileage_to: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    volume_from: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    volume_to: Mapped[int | None] = mapped_column(Integer, nullable=True)
     fuel: Mapped[str | None] = mapped_column(String(32), nullable=True)
     gearbox: Mapped[str | None] = mapped_column(String(32), nullable=True)
     volume_cc: Mapped[int | None] = mapped_column(Integer, nullable=True)

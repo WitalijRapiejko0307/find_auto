@@ -223,6 +223,21 @@ def _confidence_score(extracted: Extracted) -> float:
     return round(found / len(fields), 2)
 
 
+def parse_volume_input(text: str) -> int | None:
+    """Litres or cm³ from one field. Years and mileage are not a volume."""
+    raw = text.strip().replace(" ", "")
+    litres = re.fullmatch(r"([1-3])[.,](\d)", raw)
+    if litres:
+        return _litres_to_cc(litres.group(1), litres.group(2))
+    if re.fullmatch(r"\d{3,4}", raw):
+        value = int(raw)
+        if 1900 <= value <= 2039:
+            return None
+        if 1000 <= value <= 6999:
+            return value
+    return None
+
+
 def extract_fields(title: str, description: str) -> Extracted:
     result = Extracted(
         year=_extract_year(title, description),

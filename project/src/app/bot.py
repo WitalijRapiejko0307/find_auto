@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import async_session_factory
 from app.models import Listing, Search, User, Watch
+from extract.parse import parse_volume_input
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +28,8 @@ class FindForm(StatesGroup):
     year_from = State()
     year_to = State()
     mileage_to = State()
+    volume_from = State()
+    volume_to = State()
     fuel = State()
     price_from = State()
     price_to = State()
@@ -45,6 +48,54 @@ def _optional_int(text: str) -> int | None:
     if raw == "-":
         return None
     return int(raw)
+
+
+def _shown(value: object | None) -> str:
+    if value is None or value == "":
+        return "не задано"
+    return str(value)
+
+
+def _shown_cc(value: object | None) -> str:
+    if value is None:
+        return "не задано"
+    return f"{value} см³"
+
+
+def _shown_kc(value: object | None) -> str:
+    if value is None:
+        return "не задано"
+    return f"{value} Kč"
+
+
+def _format_search_summary(search_id: int, data: dict, price_to: int | None) -> str:
+    brand = data.get("brand_slug") or ""
+    lines = [
+        "Поиск сохранён.",
+        f"Марка: {brand or 'все марки'}",
+    ]
+    if data.get("asked_exclude"):
+        lines.append(f"Исключённые марки: {_shown(data.get('exclude_brands'))}")
+    fuel = data.get("fuel")
+    if not fuel or fuel == "any":
+        fuel_label = "не задано"
+    else:
+        fuel_label = str(fuel)
+    lines.extend(
+        [
+            f"Текст поиска: {_shown(data.get('query'))}",
+            f"Год от: {_shown(data.get('year_from'))}",
+            f"Год до: {_shown(data.get('year_to'))}",
+            f"Пробег до: {_shown(data.get('mileage_to'))}",
+            f"Объём от: {_shown_cc(data.get('volume_from'))}",
+            f"Объём до: {_shown_cc(data.get('volume_to'))}",
+            f"Топливо: {fuel_label}",
+            f"Цена от: {_shown_kc(data.get('price_from'))}",
+            f"Цена до: {_shown_kc(price_to)}",
+            f"id={search_id}",
+        ]
+    )
+    return "\n".join(lines)
 
 
 def _optional_str(text: str) -> str | None:
@@ -94,7 +145,7 @@ async def find_brand(message: Message, state: FSMContext) -> None:
         await state.set_state(FindForm.query)
         await message.answer("Текст поиска (необязательно). Пропуск: -")
         return
-    await state.update_data(brand_slug="")
+    await state.update_data(brand_slug="", asked_exclude=True)
     await state.set_state(FindForm.exclude_brands)
     await message.answer(
         "Какие марки исключить? Несколько через запятую. Пропуск: -"
@@ -150,6 +201,38 @@ async def find_mileage(message: Message, state: FSMContext) -> None:
     except ValueError:
         await message.answer("Число или -")
         return
+    await state.set_state(FindForm.volume_from)
+    await message.answer("Объём от, литры или см³ (необязательно). Пропуск: -")
+
+
+def _read_volume_bound(text: str) -> int | None | bool:
+    raw = text.strip()
+    if raw == "-":
+        return None
+    value = parse_volume_input(raw)
+    if value is None:
+        return False
+    return value
+
+
+@router.message(FindForm.volume_from)
+async def find_volume_from(message: Message, state: FSMContext) -> None:
+    value = _read_volume_bound(message.text or "")
+    if value is False:
+        await message.answer("Нужен объём: 1.6, 1,6 или 1600. Пропуск: -")
+        return
+    await state.update_data(volume_from=value)
+    await state.set_state(FindForm.volume_to)
+    await message.answer("Объём до, литры или см³ (необязательно). Пропуск: -")
+
+
+@router.message(FindForm.volume_to)
+async def find_volume_to(message: Message, state: FSMContext) -> None:
+    value = _read_volume_bound(message.text or "")
+    if value is False:
+        await message.answer("Нужен объём: 1.6, 1,6 или 1600. Пропуск: -")
+        return
+    await state.update_data(volume_to=value)
     await state.set_state(FindForm.fuel)
     await message.answer(
         "Топливо: petrol / diesel / electric / any. Пропуск (any): -"
@@ -206,6 +289,8 @@ async def find_price_to(message: Message, state: FSMContext) -> None:
             year_from=data.get("year_from"),
             year_to=data.get("year_to"),
             mileage_to=data.get("mileage_to"),
+            volume_from=data.get("volume_from"),
+            volume_to=data.get("volume_to"),
             fuel=data.get("fuel") or "any",
             active=True,
         )
@@ -213,7 +298,7 @@ async def find_price_to(message: Message, state: FSMContext) -> None:
         await session.commit()
         search_id = search.id
 
-    await message.answer(f"Поиск сохранён (id={search_id}). Результаты придут автоматически.")
+    await message.answer(_format_search_summary(search_id, data, price_to))
 
 
 @router.message(Command("searches"))
@@ -390,8 +475,14 @@ async def cb_hide(query: CallbackQuery) -> None:
         hit = result.scalar_one_or_none()
         if hit:
             hit.hidden = True
+            hit.telegram_message_id = None
             await session.commit()
     await query.answer("Скрыто.")
+    if query.message is not None:
+        try:
+            await query.message.delete()
+        except Exception:
+            logger.exception("hide delete %s", bazos_id)
 
 
 def listing_notify_keyboard(search_id: int, bazos_id: int) -> InlineKeyboardMarkup:

@@ -67,6 +67,13 @@ def listing_matches_search(listing: Listing, search: Search) -> bool:
     if search.mileage_to is not None and listing.mileage_km is not None:
         if listing.mileage_km > search.mileage_to:
             return False
+    if search.volume_from is not None or search.volume_to is not None:
+        if listing.volume_cc is None:
+            return False
+        if search.volume_from is not None and listing.volume_cc < search.volume_from:
+            return False
+        if search.volume_to is not None and listing.volume_cc > search.volume_to:
+            return False
     if search.fuel and search.fuel != "any":
         if listing.fuel is not None and listing.fuel != search.fuel:
             return False

@@ -5,7 +5,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from extract.parse import extract_fields, translate_cs_ru
+from extract.parse import extract_fields, parse_volume_input, translate_cs_ru
 
 
 def test_octavia_benzin_manual():
@@ -51,6 +51,14 @@ def test_volume_written_as_litres_or_cc():
     assert extract_fields("Opel", "1.6benzin").volume_cc == 1600
     assert extract_fields("Opel", "1.6CDTI").volume_cc == 1600
     assert extract_fields("Opel", "1.6 CDTI").volume_cc == 1600
+
+
+def test_volume_input_for_search_filter():
+    assert parse_volume_input("1.6") == 1600
+    assert parse_volume_input("1,6") == 1600
+    assert parse_volume_input("1600") == 1600
+    assert parse_volume_input("2014") is None
+    assert parse_volume_input("164000") is None
 
 
 def test_accident_flags():

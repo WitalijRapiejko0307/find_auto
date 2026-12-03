@@ -40,6 +40,12 @@ async def init_db() -> None:
             text("ALTER TABLE searches ADD COLUMN IF NOT EXISTS exclude_brands TEXT")
         )
         await conn.execute(
+            text("ALTER TABLE searches ADD COLUMN IF NOT EXISTS volume_from INTEGER")
+        )
+        await conn.execute(
+            text("ALTER TABLE searches ADD COLUMN IF NOT EXISTS volume_to INTEGER")
+        )
+        await conn.execute(
             text(
                 "ALTER TABLE listings ADD COLUMN IF NOT EXISTS section_slug VARCHAR(64)"
             )
