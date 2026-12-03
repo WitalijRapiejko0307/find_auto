@@ -5,7 +5,7 @@ import re
 from typing import Any
 
 from aiogram import Bot, F, Router
-from aiogram.filters import Command, CommandObject
+from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
@@ -27,6 +27,14 @@ class FindForm(StatesGroup):
     year_to = State()
     mileage_to = State()
     fuel = State()
+
+
+class OffForm(StatesGroup):
+    search_id = State()
+
+
+class UnwatchForm(StatesGroup):
+    bazos_id = State()
 
 
 def _optional_int(text: str) -> int | None:
@@ -60,9 +68,9 @@ async def cmd_start(message: Message) -> None:
         "Команды:\n"
         "/find — новый поиск\n"
         "/searches — активные поиски\n"
-        "/off <id> — выключить поиск\n"
+        "/off — выключить поиск\n"
         "/watches — объявления в отслеживании\n"
-        "/unwatch <bazos_id> — снять с отслеживания"
+        "/unwatch — снять с отслеживания"
     )
 
 
@@ -187,16 +195,25 @@ async def cmd_searches(message: Message) -> None:
             parts.append(s.fuel)
         lines.append(" ".join(parts))
     await message.answer(
-        "Активные поиски:\n" + "\n".join(lines) + "\n\nВыключить: /off <id>"
+        "Активные поиски:\n" + "\n".join(lines) + "\n\nВыключить: /off"
     )
 
 
 @router.message(Command("off"))
-async def cmd_off(message: Message, command: CommandObject) -> None:
-    if not command.args or not command.args.strip().isdigit():
-        await message.answer("Использование: /off <id>")
+async def cmd_off(message: Message, state: FSMContext) -> None:
+    await state.clear()
+    await state.set_state(OffForm.search_id)
+    await message.answer("Введите id поиска.")
+
+
+@router.message(OffForm.search_id)
+async def off_search_id(message: Message, state: FSMContext) -> None:
+    raw = (message.text or "").strip()
+    if not raw.isdigit():
+        await message.answer("Нужен числовой id поиска.")
         return
-    search_id = int(command.args.strip())
+    search_id = int(raw)
+    await state.clear()
     async with async_session_factory() as session:
         user = await get_or_create_user(session, message.from_user.id)  # type: ignore[union-attr]
         result = await session.execute(
@@ -231,15 +248,24 @@ async def cmd_watches(message: Message) -> None:
     for watch, listing in rows:
         price = listing.price_czk if listing.price_czk is not None else "?"
         lines.append(f"{listing.bazos_id}: {listing.title[:60]} — {price} Kč")
-    await message.answer("\n".join(lines) + "\n\nСнять: /unwatch <bazos_id>")
+    await message.answer("\n".join(lines) + "\n\nСнять: /unwatch")
 
 
 @router.message(Command("unwatch"))
-async def cmd_unwatch(message: Message, command: CommandObject) -> None:
-    if not command.args or not command.args.strip().isdigit():
-        await message.answer("Использование: /unwatch <bazos_id>")
+async def cmd_unwatch(message: Message, state: FSMContext) -> None:
+    await state.clear()
+    await state.set_state(UnwatchForm.bazos_id)
+    await message.answer("Введите id объявления.")
+
+
+@router.message(UnwatchForm.bazos_id)
+async def unwatch_bazos_id(message: Message, state: FSMContext) -> None:
+    raw = (message.text or "").strip()
+    if not raw.isdigit():
+        await message.answer("Нужен числовой id объявления.")
         return
-    bazos_id = int(command.args.strip())
+    bazos_id = int(raw)
+    await state.clear()
     async with async_session_factory() as session:
         user = await get_or_create_user(session, message.from_user.id)  # type: ignore[union-attr]
         result = await session.execute(
