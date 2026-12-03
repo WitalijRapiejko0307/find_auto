@@ -59,6 +59,19 @@ def test_volume_input_for_search_filter():
     assert parse_volume_input("1600") == 1600
     assert parse_volume_input("2014") is None
     assert parse_volume_input("164000") is None
+    inside = [
+        parse_volume_input("1.4"),
+        parse_volume_input("1,4"),
+        parse_volume_input("1.5"),
+        parse_volume_input("1.7"),
+        parse_volume_input("1400"),
+        parse_volume_input("1700"),
+    ]
+    assert inside == [1400, 1400, 1500, 1700, 1400, 1700]
+    assert all(1200 <= value <= 1800 for value in inside)
+    assert extract_fields("Astra", "1.4").volume_cc == 1400
+    assert extract_fields("Astra", "1,4").volume_cc == 1400
+    assert extract_fields("Astra", "1.7").volume_cc == 1700
 
 
 def test_accident_flags():

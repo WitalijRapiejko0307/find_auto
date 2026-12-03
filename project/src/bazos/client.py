@@ -367,8 +367,11 @@ class BazosClient:
     ) -> list[ListingCard]:
         results: list[ListingCard] = []
         seen_ids: set[int] = set()
+        page_index = 0
+        # max_pages <= 0 means every page of this result, until the list ends.
+        page_limit = max_pages if max_pages > 0 else 300
 
-        for page_index in range(max_pages):
+        while page_index < page_limit:
             if page_index > 0 and self.pause_seconds > 0:
                 await asyncio.sleep(self.pause_seconds)
 
@@ -382,10 +385,15 @@ class BazosClient:
             page_cards = self.parse_list_html(response.text)
             if not page_cards:
                 break
+            fresh = 0
             for card in page_cards:
                 if card.bazos_id not in seen_ids:
                     seen_ids.add(card.bazos_id)
                     results.append(card)
+                    fresh += 1
+            if fresh == 0 or len(page_cards) < PAGE_SIZE:
+                break
+            page_index += 1
 
         return results
 

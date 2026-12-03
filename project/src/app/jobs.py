@@ -231,6 +231,14 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
         searches = list(result.scalars().all())
 
     for search in searches:
+        if not (
+            (search.brand_slug or "").strip()
+            or (search.query or "").strip()
+            or search.price_from is not None
+            or search.price_to is not None
+        ):
+            logger.info("search #%s has no Bazos filter, skip", search.id)
+            continue
         try:
             cards = await bazos.search(
                 search.brand_slug,

@@ -168,6 +168,11 @@ async def find_exclude_brands(message: Message, state: FSMContext) -> None:
 @router.message(FindForm.query)
 async def find_query(message: Message, state: FSMContext) -> None:
     await state.update_data(query=_optional_str(message.text or ""))
+    data = await state.get_data()
+    if data.get("reask_narrow"):
+        await state.set_state(FindForm.price_from)
+        await message.answer("Цена от, Kč (необязательно). Пропуск: -")
+        return
     await state.set_state(FindForm.year_from)
     await message.answer("Год от (необязательно). Пропуск: -")
 
@@ -275,6 +280,19 @@ async def find_price_to(message: Message, state: FSMContext) -> None:
         return
 
     data = await state.get_data()
+    narrowed = bool((data.get("brand_slug") or "").strip()) or bool(data.get("query")) or (
+        data.get("price_from") is not None or price_to is not None
+    )
+    if not narrowed:
+        await state.update_data(reask_narrow=True, price_to=None)
+        await state.set_state(FindForm.brand)
+        await message.answer(
+            "Без марки, текста или цены пришлось бы обойти весь каталог. "
+            "Поиск не сохранён.\n\n"
+            "Марка латиницей, например skoda. Чтобы искать по всем маркам, отправьте -"
+        )
+        return
+
     await state.clear()
 
     async with async_session_factory() as session:

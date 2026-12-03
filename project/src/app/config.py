@@ -50,7 +50,7 @@ class Settings:
         self.price_drop_min_percent = _float("PRICE_DROP_MIN_PERCENT", 1.0)
         self.search_interval_sec = _int("SEARCH_INTERVAL_SEC", 900)
         self.watch_interval_sec = _int("WATCH_INTERVAL_SEC", 14400)
-        self.max_pages = _int("MAX_PAGES", 1)
+        self.max_pages = _int("MAX_PAGES", 0)
 
 
 settings = Settings()
