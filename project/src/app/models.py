@@ -63,6 +63,7 @@ class Search(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    anchor_ids: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     user: Mapped[User] = relationship(back_populates="searches")
     hits: Mapped[list[SearchHit]] = relationship(back_populates="search")

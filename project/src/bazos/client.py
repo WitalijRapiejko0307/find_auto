@@ -364,12 +364,14 @@ class BazosClient:
         zip_code: str | None = None,
         radius_km: int | None = 25,
         max_pages: int = 1,
-    ) -> list[ListingCard]:
+        stop_ids: set[int] | None = None,
+    ) -> tuple[list[ListingCard], bool]:
         results: list[ListingCard] = []
         seen_ids: set[int] = set()
         page_index = 0
         # max_pages <= 0 means every page of this result, until the list ends.
         page_limit = max_pages if max_pages > 0 else 300
+        hit_anchor = False
 
         while page_index < page_limit:
             if page_index > 0 and self.pause_seconds > 0:
@@ -387,15 +389,18 @@ class BazosClient:
                 break
             fresh = 0
             for card in page_cards:
+                if stop_ids and card.bazos_id in stop_ids:
+                    hit_anchor = True
+                    break
                 if card.bazos_id not in seen_ids:
                     seen_ids.add(card.bazos_id)
                     results.append(card)
                     fresh += 1
-            if fresh == 0 or len(page_cards) < PAGE_SIZE:
+            if hit_anchor or fresh == 0 or len(page_cards) < PAGE_SIZE:
                 break
             page_index += 1
 
-        return results
+        return results, hit_anchor
 
     async def fetch_detail(self, bazos_id: int, url: str | None = None) -> ListingDetail:
         if url is None:

@@ -22,6 +22,32 @@ from pricing.autogood import quote_usd
 
 logger = logging.getLogger(__name__)
 
+ANCHOR_COUNT = 3
+# Повторный проход, если прошлые ориентиры уже сняты с сайта.
+FOLLOWUP_PAGE_CAP = 15
+
+
+def parse_anchor_ids(raw: str | None) -> list[int]:
+    if not raw:
+        return []
+    ids: list[int] = []
+    for part in raw.split(","):
+        part = part.strip()
+        if part.isdigit():
+            ids.append(int(part))
+    return ids[:ANCHOR_COUNT]
+
+
+def merge_anchors(new_ids: list[int], old_ids: list[int]) -> list[int]:
+    merged: list[int] = []
+    for bazos_id in list(new_ids) + list(old_ids):
+        if bazos_id in merged:
+            continue
+        merged.append(bazos_id)
+        if len(merged) == ANCHOR_COUNT:
+            break
+    return merged
+
 
 def _excluded_brand_list(raw: str | None) -> list[str]:
     if not raw:
@@ -239,15 +265,18 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
         ):
             logger.info("search #%s has no Bazos filter, skip", search.id)
             continue
+        old_anchors = parse_anchor_ids(search.anchor_ids)
+        page_limit = settings.max_pages if not old_anchors else FOLLOWUP_PAGE_CAP
         try:
-            cards = await bazos.search(
+            cards, hit_anchor = await bazos.search(
                 search.brand_slug,
                 query=search.query or "",
                 price_from=search.price_from,
                 price_to=search.price_to,
                 zip_code=search.zip_code,
                 radius_km=search.radius_km,
-                max_pages=settings.max_pages,
+                max_pages=page_limit,
+                stop_ids=set(old_anchors) or None,
             )
         except Exception:
             logger.exception("search failed for search #%s", search.id)
@@ -351,6 +380,16 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                         listing.price_czk,
                     )
 
+                await session.commit()
+
+            fresh_ids = [card.bazos_id for card in cards]
+            if old_anchors and not hit_anchor and fresh_ids:
+                next_anchors = fresh_ids[:ANCHOR_COUNT]
+            else:
+                next_anchors = merge_anchors(fresh_ids, old_anchors)
+            row = await session.get(Search, search.id)
+            if row is not None and next_anchors:
+                row.anchor_ids = ",".join(str(item) for item in next_anchors)
                 await session.commit()
 
 
