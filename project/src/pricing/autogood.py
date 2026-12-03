@@ -59,12 +59,13 @@ def _czk_to_eur(price_czk: int, czk: dict, eur: dict) -> float:
 
 
 def _fuel_flags(fuel: str | None) -> tuple[bool, bool, bool, bool, bool]:
-    petrol = fuel == "petrol"
-    diesel = fuel == "diesel"
-    electro = fuel == "electric"
-    erev = fuel == "erev"
-    fuel_radio = petrol or diesel
-    return electro, fuel_radio, petrol, diesel, erev
+    if fuel == "electric":
+        return True, False, False, False, False
+    if fuel == "erev":
+        return False, False, False, False, True
+    # Для бензина, дизеля и нераспознанного ДВС пошлина одна и та же.
+    # Пустые переключатели AutoGood считает как пошлину 0.
+    return False, True, True, False, False
 
 
 def _build_calc_offer(
