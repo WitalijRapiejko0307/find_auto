@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from aiogram import Bot
+from sqlalchemy import text
 
 from app.bot import create_dispatcher
 from app.config import settings
@@ -35,6 +36,14 @@ NO_TOKEN_MESSAGE = (
 async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.execute(
+            text("ALTER TABLE searches ADD COLUMN IF NOT EXISTS exclude_brands TEXT")
+        )
+        await conn.execute(
+            text(
+                "ALTER TABLE listings ADD COLUMN IF NOT EXISTS section_slug VARCHAR(64)"
+            )
+        )
     logger.info(
         "Таблицы созданы через metadata.create_all (для продакшена: alembic upgrade head)"
     )
