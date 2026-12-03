@@ -165,9 +165,19 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                     )
                 )
                 hit = hit_result.scalar_one_or_none()
-                if hit is not None:
-                    if hit.notified or hit.hidden:
+                retry_volume = False
+                if hit is not None and (hit.notified or hit.hidden):
+                    existing = await session.get(Listing, card.bazos_id)
+                    retry_volume = (
+                        hit.notified
+                        and not hit.hidden
+                        and existing is not None
+                        and existing.usd_net is None
+                        and "volume" in (existing.price_note or "")
+                    )
+                    if not retry_volume:
                         continue
+                if hit is not None and not retry_volume:
                     listing = await session.get(Listing, card.bazos_id)
                     if listing is None:
                         try:
@@ -183,9 +193,10 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                         logger.exception("fetch_detail %s", card.bazos_id)
                         continue
                     listing = await process_listing_from_detail(session, http, detail)
-                    hit = SearchHit(search_id=search.id, bazos_id=listing.bazos_id)
-                    session.add(hit)
-                    await session.flush()
+                    if hit is None:
+                        hit = SearchHit(search_id=search.id, bazos_id=listing.bazos_id)
+                        session.add(hit)
+                        await session.flush()
 
                 if not listing_matches_search(listing, search):
                     await session.commit()
@@ -200,7 +211,11 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                         user.telegram_id,
                         listing,
                         search.id,
-                        extra="Новое объявление по вашему поиску",
+                        extra=(
+                            "Посчитана цена в USD"
+                            if retry_volume
+                            else "Новое объявление по вашему поиску"
+                        ),
                     )
                 except Exception:
                     logger.exception("notify user %s", user.telegram_id)

@@ -30,6 +30,15 @@ def test_tdi_dsg_101tkm():
     assert e.year == 2020
 
 
+def test_volume_written_as_litres_or_cc():
+    assert extract_fields("Kia Sportage 1,7 CRDi", "rok 2014").volume_cc == 1700
+    assert extract_fields("Kia Sportage 1.7 CRDi", "").volume_cc == 1700
+    assert extract_fields("Kia", "Objem: 2.0ccm").volume_cc == 2000
+    assert extract_fields("Kia Sportage 1,7", "rok 2014").volume_cc == 1700
+    assert extract_fields("Kia Sportage", "objem motoru 1685").volume_cc == 1685
+    assert extract_fields("Kia Sportage 2014", "najeto 164000 km").volume_cc is None
+
+
 def test_accident_flags():
     assert extract_fields("", "nebouraný").accident is False
     assert extract_fields("", "havarované").accident is True

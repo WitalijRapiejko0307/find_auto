@@ -23,15 +23,24 @@ _MILEAGE_NAJETO = re.compile(
 _MILEAGE_TKM = re.compile(r"(\d+)\s*t\s*km\b", re.IGNORECASE)
 _MILEAGE_KM = re.compile(r"(\d[\d\s]*)\s*km\b", re.IGNORECASE)
 
+_ENGINE_MARK = (
+    r"tsi|tdi|tfsi|mpi|cdi|dci|crdi|crd|fsi|gdi|hdi|jtd|mjet|tce|d4d|vti|thp"
+)
 _VOLUME_LITRE = re.compile(
-    r"\b(\d)\.(\d)\s*(?:tsi|tdi|tfsi|mpi|cdi|dci|fsi|gdi|hdi)\b",
+    rf"\b(\d)[.,](\d)\s*(?:{_ENGINE_MARK})\b",
     re.IGNORECASE,
 )
 _VOLUME_LITRE_ALT = re.compile(
-    r"\b(\d)\.(\d)\s*(?:l|lit(?:r|re)?)\b",
+    r"\b(\d)[.,](\d)\s*(?:l|lit(?:r|re)?|ccm)\b",
     re.IGNORECASE,
 )
-_VOLUME_CC = re.compile(r"(\d{3,4})\s*(?:ccm|cm3|cc)\b", re.IGNORECASE)
+_VOLUME_OBJEM = re.compile(
+    r"(?:objem|obsah)\s*[:\-]?\s*(\d)[.,](\d)\b",
+    re.IGNORECASE,
+)
+_VOLUME_CC = re.compile(r"(\d{3,4})\s*(?:ccm|cm3|cm³|cc)\b", re.IGNORECASE)
+# 1685 без единицы. Годы 19xx и 20xx пропускаются ниже.
+_VOLUME_BARE_CC = re.compile(r"\b(\d{4})\b")
 
 _PHONE_LIKE = re.compile(r"(?:\+?\d[\d\s\-]{8,}\d|\b\d{9,}\b)")
 
@@ -161,6 +170,10 @@ def _extract_gearbox(title: str, description: str) -> str | None:
     return None
 
 
+def _litres_to_cc(whole: str, frac: str) -> int:
+    return int(whole) * 1000 + int(frac) * 100
+
+
 def _extract_volume(title: str, description: str) -> int | None:
     text = f"{title} {description}"
 
@@ -168,11 +181,21 @@ def _extract_volume(title: str, description: str) -> int | None:
     if m:
         return int(m.group(1))
 
-    for pattern in (_VOLUME_LITRE, _VOLUME_LITRE_ALT):
+    for pattern in (_VOLUME_LITRE, _VOLUME_LITRE_ALT, _VOLUME_OBJEM):
         m = pattern.search(text)
         if m:
-            whole, frac = int(m.group(1)), int(m.group(2))
-            return whole * 1000 + frac * 100
+            return _litres_to_cc(m.group(1), m.group(2))
+
+    m = re.search(r"\b([1-3])[.,](\d)\b", title)
+    if m:
+        return _litres_to_cc(m.group(1), m.group(2))
+
+    for m in _VOLUME_BARE_CC.finditer(text):
+        value = int(m.group(1))
+        if 1900 <= value <= 2039:
+            continue
+        if 1000 <= value <= 6999:
+            return value
     return None
 
 
