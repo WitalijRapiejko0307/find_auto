@@ -186,7 +186,8 @@ def _extract_volume(title: str, description: str) -> int | None:
         if m:
             return _litres_to_cc(m.group(1), m.group(2))
 
-    m = re.search(r"\b([1-3])[.,](\d)\b", title)
+    # 1.6 / 1,6 в заголовке и в описании, в том числе после «дизель» / diesel.
+    m = re.search(r"\b([1-3])[.,](\d)\b", text)
     if m:
         return _litres_to_cc(m.group(1), m.group(2))
 

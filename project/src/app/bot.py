@@ -22,11 +22,14 @@ router = Router(name="bot")
 
 class FindForm(StatesGroup):
     brand = State()
+    exclude_brands = State()
     query = State()
     year_from = State()
     year_to = State()
     mileage_to = State()
     fuel = State()
+    price_from = State()
+    price_to = State()
 
 
 class OffForm(StatesGroup):
@@ -86,7 +89,27 @@ async def cmd_find(message: Message, state: FSMContext) -> None:
 @router.message(FindForm.brand)
 async def find_brand(message: Message, state: FSMContext) -> None:
     brand = _optional_str(message.text or "")
-    await state.update_data(brand_slug=brand.lower() if brand else "")
+    if brand:
+        await state.update_data(brand_slug=brand.lower(), exclude_brands=None)
+        await state.set_state(FindForm.query)
+        await message.answer("Текст поиска (необязательно). Пропуск: -")
+        return
+    await state.update_data(brand_slug="")
+    await state.set_state(FindForm.exclude_brands)
+    await message.answer(
+        "Какие марки исключить? Несколько через запятую. Пропуск: -"
+    )
+
+
+@router.message(FindForm.exclude_brands)
+async def find_exclude_brands(message: Message, state: FSMContext) -> None:
+    raw = (message.text or "").strip()
+    if raw == "-" or not raw:
+        exclude = None
+    else:
+        parts = [part.strip().lower() for part in raw.split(",") if part.strip()]
+        exclude = ",".join(parts) or None
+    await state.update_data(exclude_brands=exclude)
     await state.set_state(FindForm.query)
     await message.answer("Текст поиска (необязательно). Пропуск: -")
 
@@ -144,6 +167,30 @@ async def find_fuel(message: Message, state: FSMContext) -> None:
         await message.answer("petrol, diesel, electric, any или -")
         return
 
+    await state.update_data(fuel=fuel)
+    await state.set_state(FindForm.price_from)
+    await message.answer("Цена от, Kč (необязательно). Пропуск: -")
+
+
+@router.message(FindForm.price_from)
+async def find_price_from(message: Message, state: FSMContext) -> None:
+    try:
+        await state.update_data(price_from=_optional_int(message.text or ""))
+    except ValueError:
+        await message.answer("Число или -")
+        return
+    await state.set_state(FindForm.price_to)
+    await message.answer("Цена до, Kč (необязательно). Пропуск: -")
+
+
+@router.message(FindForm.price_to)
+async def find_price_to(message: Message, state: FSMContext) -> None:
+    try:
+        price_to = _optional_int(message.text or "")
+    except ValueError:
+        await message.answer("Число или -")
+        return
+
     data = await state.get_data()
     await state.clear()
 
@@ -152,11 +199,14 @@ async def find_fuel(message: Message, state: FSMContext) -> None:
         search = Search(
             user_id=user.id,
             brand_slug=data["brand_slug"],
+            exclude_brands=data.get("exclude_brands"),
             query=data.get("query"),
+            price_from=data.get("price_from"),
+            price_to=price_to,
             year_from=data.get("year_from"),
             year_to=data.get("year_to"),
             mileage_to=data.get("mileage_to"),
-            fuel=fuel,
+            fuel=data.get("fuel") or "any",
             active=True,
         )
         session.add(search)
@@ -190,6 +240,10 @@ async def cmd_searches(message: Message) -> None:
             parts.append(f"год {s.year_from or '…'}–{s.year_to or '…'}")
         if s.fuel and s.fuel != "any":
             parts.append(s.fuel)
+        if s.price_from is not None or s.price_to is not None:
+            parts.append(f"{s.price_from or '…'}–{s.price_to or '…'} Kč")
+        if s.exclude_brands:
+            parts.append(f"кроме {s.exclude_brands}")
         lines.append(" ".join(parts))
     await message.answer(
         "Активные поиски:\n" + "\n".join(lines) + "\n\nВыключить: /off"
@@ -354,6 +408,9 @@ def listing_notify_keyboard(search_id: int, bazos_id: int) -> InlineKeyboardMark
 def format_usd_line(listing: Listing) -> str:
     if listing.usd_net is not None:
         return f"Примерно {listing.usd_net} USD (нетто)"
+    note = (listing.price_note or "").lower()
+    if "volume" in note:
+        return "Цену в USD посчитать нельзя: не найден объём."
     if listing.price_note:
         return listing.price_note
     return "Цена в USD не рассчитана"

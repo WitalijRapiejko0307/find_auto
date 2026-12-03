@@ -54,6 +54,7 @@ class ListingDetail:
     zip_code: str | None
     photo_urls: list[str]
     removed: bool
+    section_slug: str | None = None
 
 
 def parse_price_czk(text: str | None) -> int | None:
@@ -215,6 +216,24 @@ def _detail_location(soup: BeautifulSoup) -> tuple[str | None, str | None]:
     return None, None
 
 
+_SECTION_SKIP = frozenset({"", "inzerat", "inzeraty", "img"})
+
+
+def _detail_section(soup: BeautifulSoup) -> str | None:
+    """Current brand section. Bazos marks it with id=zvyraznenikat."""
+    link = soup.select_one("a#zvyraznenikat[href]")
+    if link is None:
+        return None
+    href = (link.get("href") or "").strip()
+    match = re.fullmatch(r"/([a-z0-9][a-z0-9-]*)/?", href, re.IGNORECASE)
+    if not match:
+        return None
+    slug = match.group(1).lower()
+    if slug in _SECTION_SKIP:
+        return None
+    return slug
+
+
 def _page_indicates_removed(html: str) -> bool:
     lowered = html.lower()
     return any(marker in lowered for marker in _REMOVED_MARKERS)
@@ -264,6 +283,7 @@ def parse_detail_html(html: str, url: str) -> ListingDetail:
 
     city, zip_code = _detail_location(soup)
     photo_urls = _detail_photos(soup)
+    section_slug = _detail_section(soup)
 
     removed = not title and not description
 
@@ -277,6 +297,7 @@ def parse_detail_html(html: str, url: str) -> ListingDetail:
         zip_code=zip_code,
         photo_urls=photo_urls,
         removed=removed,
+        section_slug=section_slug,
     )
 
 

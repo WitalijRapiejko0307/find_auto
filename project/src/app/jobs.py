@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from datetime import datetime, timezone
 
 import httpx
@@ -21,8 +22,41 @@ from pricing.autogood import quote_usd
 logger = logging.getLogger(__name__)
 
 
+def _excluded_brand_list(raw: str | None) -> list[str]:
+    if not raw:
+        return []
+    return [part.strip().lower() for part in raw.split(",") if part.strip()]
+
+
+def _brand_in_text(brand: str, text: str) -> bool:
+    token = re.escape(brand).replace(r"\-", r"[-\s]")
+    return re.search(rf"(?i)(?<![a-z0-9]){token}(?![a-z0-9])", text) is not None
+
+
+def listing_excluded_by_brand(listing: Listing, search: Search) -> bool:
+    excluded = _excluded_brand_list(search.exclude_brands)
+    if not excluded:
+        return False
+    section = (listing.section_slug or "").strip().lower()
+    slug = ""
+    match = re.search(r"/inzerat/\d+/([^/?#]+)", listing.url or "")
+    if match:
+        slug = match.group(1).lower().removesuffix(".php")
+    title = listing.title or ""
+    for brand in excluded:
+        if section == brand:
+            return True
+        if slug == brand or slug.startswith(brand + "-"):
+            return True
+        if _brand_in_text(brand, title):
+            return True
+    return False
+
+
 def listing_matches_search(listing: Listing, search: Search) -> bool:
     if listing.removed:
+        return False
+    if listing_excluded_by_brand(listing, search):
         return False
     year = listing.year
     if search.year_from is not None and (year is None or year < search.year_from):
@@ -60,9 +94,10 @@ async def process_listing_from_detail(
     detail,
 ) -> Listing:
     extracted = extract_fields(detail.title, detail.description)
-    translation = translate_cs_ru(
-        f"{detail.title}\n\n{detail.description}",
-        api_key=settings.openai_api_key,
+    translation = (
+        translate_cs_ru(detail.description, api_key=settings.openai_api_key)
+        if detail.description
+        else None
     )
     quote = None
     if detail.price_czk is not None:
@@ -89,6 +124,8 @@ async def process_listing_from_detail(
 
     listing.url = detail.url
     listing.title = detail.title or listing.title
+    if detail.section_slug:
+        listing.section_slug = detail.section_slug
     listing.description = detail.description
     listing.translation = translation
     listing.price_czk = detail.price_czk
@@ -211,11 +248,7 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                         user.telegram_id,
                         listing,
                         search.id,
-                        extra=(
-                            "Посчитана цена в USD"
-                            if retry_volume
-                            else "Новое объявление по вашему поиску"
-                        ),
+                        extra="Новое объявление по вашему поиску",
                     )
                 except Exception:
                     logger.exception("notify user %s", user.telegram_id)

@@ -37,6 +37,11 @@ def test_volume_written_as_litres_or_cc():
     assert extract_fields("Kia Sportage 1,7", "rok 2014").volume_cc == 1700
     assert extract_fields("Kia Sportage", "objem motoru 1685").volume_cc == 1685
     assert extract_fields("Kia Sportage 2014", "najeto 164000 km").volume_cc is None
+    assert extract_fields("Renault Trafic", "дизель 1.6").volume_cc == 1600
+    assert extract_fields("Renault Trafic", "diesel 1.6").volume_cc == 1600
+    assert extract_fields("Renault Trafic", "1,6").volume_cc == 1600
+    assert extract_fields("Renault Trafic", "rok 2014, 2.0 v textu").volume_cc == 2000
+    assert extract_fields("Renault Trafic 2014", "najeto 164000 km, rok 2014").volume_cc is None
 
 
 def test_accident_flags():

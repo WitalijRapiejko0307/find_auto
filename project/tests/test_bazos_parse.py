@@ -54,6 +54,7 @@ def test_parse_detail_html_offline(detail_html: str) -> None:
     assert "Vozidlo je po prvním majiteli" in detail.description
     assert detail.city == "Blansko"
     assert detail.zip_code == "680 01"
+    assert detail.section_slug == "skoda"
     assert detail.photo_urls
     assert all("/img/" in u for u in detail.photo_urls)
 
