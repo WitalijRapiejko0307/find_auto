@@ -259,6 +259,12 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                 continue
 
             for card in cards:
+                still_active = await session.scalar(
+                    select(Search.active).where(Search.id == search.id)
+                )
+                if not still_active:
+                    logger.info("search #%s turned off, stop this pass", search.id)
+                    break
                 hit_result = await session.execute(
                     select(SearchHit).where(
                         SearchHit.search_id == search.id,
