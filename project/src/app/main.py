@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -63,6 +64,14 @@ async def init_db() -> None:
                 "ALTER TABLE watches ADD COLUMN IF NOT EXISTS telegram_message_id BIGINT"
             )
         )
+        if os.getenv("WIPE_DB", "").strip() == "1":
+            await conn.execute(
+                text(
+                    "TRUNCATE notifications, watches, search_hits, listings, "
+                    "searches, users RESTART IDENTITY CASCADE"
+                )
+            )
+            logger.warning("WIPE_DB: все строки бота удалены")
     logger.info(
         "Таблицы созданы через metadata.create_all (для продакшена: alembic upgrade head)"
     )
