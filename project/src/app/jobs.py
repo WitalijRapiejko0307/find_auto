@@ -267,6 +267,12 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
             continue
         old_anchors = parse_anchor_ids(search.anchor_ids)
         page_limit = settings.max_pages if not old_anchors else FOLLOWUP_PAGE_CAP
+        logger.info(
+            "search #%s started query=%r anchors=%s",
+            search.id,
+            search.query or "",
+            old_anchors or "none",
+        )
         try:
             cards, hit_anchor = await bazos.search(
                 search.brand_slug,
@@ -292,7 +298,7 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                     select(Search.active).where(Search.id == search.id)
                 )
                 if not still_active:
-                    logger.info("search #%s turned off, stop this pass", search.id)
+                    logger.info("search #%s turned off, pass stopped", search.id)
                     break
                 hit_result = await session.execute(
                     select(SearchHit).where(
@@ -391,6 +397,13 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
             if row is not None and next_anchors:
                 row.anchor_ids = ",".join(str(item) for item in next_anchors)
                 await session.commit()
+            logger.info(
+                "search #%s finished cards=%s hit_anchor=%s anchors=%s",
+                search.id,
+                len(cards),
+                hit_anchor,
+                next_anchors,
+            )
 
 
 async def scan_watches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClient) -> None:
