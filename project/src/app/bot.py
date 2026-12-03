@@ -79,17 +79,14 @@ async def cmd_find(message: Message, state: FSMContext) -> None:
     await state.clear()
     await state.set_state(FindForm.brand)
     await message.answer(
-        "Марка (slug на Bazos, например skoda). Пропуск: -"
+        "Марка латиницей, например skoda. Чтобы искать по всем маркам, отправьте -"
     )
 
 
 @router.message(FindForm.brand)
 async def find_brand(message: Message, state: FSMContext) -> None:
     brand = _optional_str(message.text or "")
-    if not brand:
-        await message.answer("Укажите марку, например skoda")
-        return
-    await state.update_data(brand_slug=brand.lower())
+    await state.update_data(brand_slug=brand.lower() if brand else "")
     await state.set_state(FindForm.query)
     await message.answer("Текст поиска (необязательно). Пропуск: -")
 
@@ -186,7 +183,7 @@ async def cmd_searches(message: Message) -> None:
 
     lines = []
     for s in searches:
-        parts = [f"#{s.id} {s.brand_slug}"]
+        parts = [f"#{s.id} {s.brand_slug or 'все марки'}"]
         if s.query:
             parts.append(f'«{s.query}»')
         if s.year_from or s.year_to:
