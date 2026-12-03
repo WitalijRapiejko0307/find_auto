@@ -303,7 +303,7 @@ class BazosClient:
         await self.aclose()
 
     def _search_url(self, brand_slug: str, page_offset: int) -> str:
-        slug = brand_slug.strip("/")
+        slug = brand_slug.strip("/").lower()
         if page_offset <= 0:
             return f"{BASE_URL}/{slug}/"
         return f"{BASE_URL}/{slug}/{page_offset}/"

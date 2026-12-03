@@ -308,7 +308,7 @@ async def scan_watches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClien
 
 
 async def scan_searches_loop(bot: Bot) -> None:
-    async with httpx.AsyncClient(timeout=30.0) as http:
+    async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as http:
         bazos = BazosClient(client=http)
         try:
             while True:
@@ -322,7 +322,7 @@ async def scan_searches_loop(bot: Bot) -> None:
 
 
 async def scan_watches_loop(bot: Bot) -> None:
-    async with httpx.AsyncClient(timeout=30.0) as http:
+    async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as http:
         bazos = BazosClient(client=http)
         try:
             while True:

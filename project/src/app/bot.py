@@ -81,7 +81,7 @@ async def find_brand(message: Message, state: FSMContext) -> None:
     if not brand:
         await message.answer("Укажите марку, например skoda")
         return
-    await state.update_data(brand_slug=brand)
+    await state.update_data(brand_slug=brand.lower())
     await state.set_state(FindForm.query)
     await message.answer("Текст поиска (необязательно). Пропуск: -")
 
