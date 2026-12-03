@@ -1,0 +1,390 @@
+from __future__ import annotations
+
+import logging
+import re
+from typing import Any
+
+from aiogram import Bot, F, Router
+from aiogram.filters import Command, CommandObject
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db import async_session_factory
+from app.models import Listing, Search, User, Watch
+
+logger = logging.getLogger(__name__)
+
+router = Router(name="bot")
+
+
+class FindForm(StatesGroup):
+    brand = State()
+    query = State()
+    year_from = State()
+    year_to = State()
+    mileage_to = State()
+    fuel = State()
+
+
+def _optional_int(text: str) -> int | None:
+    raw = text.strip()
+    if raw == "-":
+        return None
+    return int(raw)
+
+
+def _optional_str(text: str) -> str | None:
+    raw = text.strip()
+    if raw == "-":
+        return None
+    return raw
+
+
+async def get_or_create_user(session: AsyncSession, telegram_id: int) -> User:
+    result = await session.execute(select(User).where(User.telegram_id == telegram_id))
+    user = result.scalar_one_or_none()
+    if user is None:
+        user = User(telegram_id=telegram_id)
+        session.add(user)
+        await session.flush()
+    return user
+
+
+@router.message(Command("start"))
+async def cmd_start(message: Message) -> None:
+    await message.answer(
+        "Бот ищет объявления на Bazos.cz по вашим фильтрам и следит за ценой.\n\n"
+        "Команды:\n"
+        "/find — новый поиск\n"
+        "/searches — активные поиски\n"
+        "/off <id> — выключить поиск\n"
+        "/watches — объявления в отслеживании\n"
+        "/unwatch <bazos_id> — снять с отслеживания"
+    )
+
+
+@router.message(Command("find"))
+async def cmd_find(message: Message, state: FSMContext) -> None:
+    await state.clear()
+    await state.set_state(FindForm.brand)
+    await message.answer(
+        "Марка (slug на Bazos, например skoda). Пропуск: -"
+    )
+
+
+@router.message(FindForm.brand)
+async def find_brand(message: Message, state: FSMContext) -> None:
+    brand = _optional_str(message.text or "")
+    if not brand:
+        await message.answer("Укажите марку, например skoda")
+        return
+    await state.update_data(brand_slug=brand)
+    await state.set_state(FindForm.query)
+    await message.answer("Текст поиска (необязательно). Пропуск: -")
+
+
+@router.message(FindForm.query)
+async def find_query(message: Message, state: FSMContext) -> None:
+    await state.update_data(query=_optional_str(message.text or ""))
+    await state.set_state(FindForm.year_from)
+    await message.answer("Год от (необязательно). Пропуск: -")
+
+
+@router.message(FindForm.year_from)
+async def find_year_from(message: Message, state: FSMContext) -> None:
+    try:
+        await state.update_data(year_from=_optional_int(message.text or ""))
+    except ValueError:
+        await message.answer("Число или -")
+        return
+    await state.set_state(FindForm.year_to)
+    await message.answer("Год до (необязательно). Пропуск: -")
+
+
+@router.message(FindForm.year_to)
+async def find_year_to(message: Message, state: FSMContext) -> None:
+    try:
+        await state.update_data(year_to=_optional_int(message.text or ""))
+    except ValueError:
+        await message.answer("Число или -")
+        return
+    await state.set_state(FindForm.mileage_to)
+    await message.answer("Пробег до, км (необязательно). Пропуск: -")
+
+
+@router.message(FindForm.mileage_to)
+async def find_mileage(message: Message, state: FSMContext) -> None:
+    try:
+        await state.update_data(mileage_to=_optional_int(message.text or ""))
+    except ValueError:
+        await message.answer("Число или -")
+        return
+    await state.set_state(FindForm.fuel)
+    await message.answer(
+        "Топливо: petrol / diesel / electric / any. Пропуск (any): -"
+    )
+
+
+@router.message(FindForm.fuel)
+async def find_fuel(message: Message, state: FSMContext) -> None:
+    raw = (message.text or "").strip().lower()
+    if raw == "-":
+        fuel = "any"
+    elif raw in ("petrol", "diesel", "electric", "any"):
+        fuel = raw
+    else:
+        await message.answer("petrol, diesel, electric, any или -")
+        return
+
+    data = await state.get_data()
+    await state.clear()
+
+    async with async_session_factory() as session:
+        user = await get_or_create_user(session, message.from_user.id)  # type: ignore[union-attr]
+        search = Search(
+            user_id=user.id,
+            brand_slug=data["brand_slug"],
+            query=data.get("query"),
+            year_from=data.get("year_from"),
+            year_to=data.get("year_to"),
+            mileage_to=data.get("mileage_to"),
+            fuel=fuel,
+            active=True,
+        )
+        session.add(search)
+        await session.commit()
+        search_id = search.id
+
+    await message.answer(f"Поиск сохранён (id={search_id}). Результаты придут автоматически.")
+
+
+@router.message(Command("searches"))
+async def cmd_searches(message: Message) -> None:
+    async with async_session_factory() as session:
+        user = await get_or_create_user(session, message.from_user.id)  # type: ignore[union-attr]
+        result = await session.execute(
+            select(Search)
+            .where(Search.user_id == user.id, Search.active.is_(True))
+            .order_by(Search.id)
+        )
+        searches = list(result.scalars().all())
+
+    if not searches:
+        await message.answer("Активных поисков нет.")
+        return
+
+    lines = []
+    for s in searches:
+        parts = [f"#{s.id} {s.brand_slug}"]
+        if s.query:
+            parts.append(f'«{s.query}»')
+        if s.year_from or s.year_to:
+            parts.append(f"год {s.year_from or '…'}–{s.year_to or '…'}")
+        if s.fuel and s.fuel != "any":
+            parts.append(s.fuel)
+        lines.append(" ".join(parts))
+    await message.answer(
+        "Активные поиски:\n" + "\n".join(lines) + "\n\nВыключить: /off <id>"
+    )
+
+
+@router.message(Command("off"))
+async def cmd_off(message: Message, command: CommandObject) -> None:
+    if not command.args or not command.args.strip().isdigit():
+        await message.answer("Использование: /off <id>")
+        return
+    search_id = int(command.args.strip())
+    async with async_session_factory() as session:
+        user = await get_or_create_user(session, message.from_user.id)  # type: ignore[union-attr]
+        result = await session.execute(
+            select(Search).where(Search.id == search_id, Search.user_id == user.id)
+        )
+        search = result.scalar_one_or_none()
+        if search is None:
+            await message.answer("Поиск не найден.")
+            return
+        search.active = False
+        await session.commit()
+    await message.answer(f"Поиск #{search_id} выключен.")
+
+
+@router.message(Command("watches"))
+async def cmd_watches(message: Message) -> None:
+    async with async_session_factory() as session:
+        user = await get_or_create_user(session, message.from_user.id)  # type: ignore[union-attr]
+        result = await session.execute(
+            select(Watch, Listing)
+            .join(Listing, Watch.bazos_id == Listing.bazos_id)
+            .where(Watch.user_id == user.id, Watch.active.is_(True))
+            .order_by(Watch.id)
+        )
+        rows = list(result.all())
+
+    if not rows:
+        await message.answer("Нет отслеживаемых объявлений.")
+        return
+
+    lines = []
+    for watch, listing in rows:
+        price = listing.price_czk if listing.price_czk is not None else "?"
+        lines.append(f"{listing.bazos_id}: {listing.title[:60]} — {price} Kč")
+    await message.answer("\n".join(lines) + "\n\nСнять: /unwatch <bazos_id>")
+
+
+@router.message(Command("unwatch"))
+async def cmd_unwatch(message: Message, command: CommandObject) -> None:
+    if not command.args or not command.args.strip().isdigit():
+        await message.answer("Использование: /unwatch <bazos_id>")
+        return
+    bazos_id = int(command.args.strip())
+    async with async_session_factory() as session:
+        user = await get_or_create_user(session, message.from_user.id)  # type: ignore[union-attr]
+        result = await session.execute(
+            select(Watch).where(
+                Watch.user_id == user.id,
+                Watch.bazos_id == bazos_id,
+                Watch.active.is_(True),
+            )
+        )
+        watch = result.scalar_one_or_none()
+        if watch is None:
+            await message.answer("Отслеживание не найдено.")
+            return
+        watch.active = False
+        await session.commit()
+    await message.answer(f"Снято с отслеживания: {bazos_id}")
+
+
+@router.callback_query(F.data.startswith("watch:"))
+async def cb_watch(query: CallbackQuery) -> None:
+    bazos_id = int(query.data.split(":", 1)[1])  # type: ignore[union-attr]
+    async with async_session_factory() as session:
+        user = await get_or_create_user(session, query.from_user.id)
+        listing = await session.get(Listing, bazos_id)
+        if listing is None:
+            await query.answer("Объявление не в базе.", show_alert=True)
+            return
+        existing = await session.execute(
+            select(Watch).where(
+                Watch.user_id == user.id,
+                Watch.bazos_id == bazos_id,
+                Watch.active.is_(True),
+            )
+        )
+        if existing.scalar_one_or_none():
+            await query.answer("Уже в отслеживании.")
+            return
+        session.add(
+            Watch(
+                user_id=user.id,
+                bazos_id=bazos_id,
+                last_price_czk=listing.price_czk,
+                active=True,
+            )
+        )
+        await session.commit()
+    await query.answer("Добавлено в отслеживание.")
+
+
+@router.callback_query(F.data.startswith("hide:"))
+async def cb_hide(query: CallbackQuery) -> None:
+    m = re.match(r"hide:(\d+):(\d+)", query.data or "")
+    if not m:
+        await query.answer()
+        return
+    search_id, bazos_id = int(m.group(1)), int(m.group(2))
+    from app.models import SearchHit
+
+    async with async_session_factory() as session:
+        user = await get_or_create_user(session, query.from_user.id)
+        search = await session.get(Search, search_id)
+        if search is None or search.user_id != user.id:
+            await query.answer("Нет доступа.", show_alert=True)
+            return
+        result = await session.execute(
+            select(SearchHit).where(
+                SearchHit.search_id == search_id,
+                SearchHit.bazos_id == bazos_id,
+            )
+        )
+        hit = result.scalar_one_or_none()
+        if hit:
+            hit.hidden = True
+            await session.commit()
+    await query.answer("Скрыто.")
+
+
+def listing_notify_keyboard(search_id: int, bazos_id: int) -> InlineKeyboardMarkup:
+    row = [InlineKeyboardButton(text="Интересно", callback_data=f"watch:{bazos_id}")]
+    if search_id > 0:
+        row.append(
+            InlineKeyboardButton(
+                text="Скрыть", callback_data=f"hide:{search_id}:{bazos_id}"
+            )
+        )
+    return InlineKeyboardMarkup(inline_keyboard=[row])
+
+
+def format_usd_line(listing: Listing) -> str:
+    if listing.usd_net is not None:
+        return f"Примерно {listing.usd_net} USD (нетто)"
+    if listing.price_note:
+        return listing.price_note
+    return "Цена в USD не рассчитана"
+
+
+def format_listing_caption(listing: Listing, max_translation: int = 500) -> str:
+    trans = ""
+    if listing.translation:
+        trans = listing.translation[:max_translation]
+        if len(listing.translation) > max_translation:
+            trans += "…"
+    lines = [
+        listing.title,
+        "",
+        trans or "(без перевода)",
+        "",
+        f"Цена: {listing.price_czk or '?'} Kč",
+        f"Город: {listing.city or '?'}",
+        format_usd_line(listing),
+        "",
+        listing.url,
+    ]
+    return "\n".join(lines)
+
+
+async def send_listing_notification(
+    bot: Bot,
+    chat_id: int,
+    listing: Listing,
+    search_id: int,
+    *,
+    extra: str | None = None,
+) -> None:
+    text = format_listing_caption(listing)
+    if extra:
+        text = f"{extra}\n\n{text}"
+    keyboard = listing_notify_keyboard(search_id, listing.bazos_id)
+    if listing.photo_url:
+        try:
+            await bot.send_photo(
+                chat_id,
+                listing.photo_url,
+                caption=text[:1024],
+                reply_markup=keyboard,
+            )
+            return
+        except Exception:
+            logger.exception("send_photo failed for %s", listing.bazos_id)
+    await bot.send_message(chat_id, text, reply_markup=keyboard, disable_web_page_preview=False)
+
+
+def create_dispatcher(bot: Bot) -> Any:
+    from aiogram import Dispatcher
+
+    dp = Dispatcher()
+    dp.include_router(router)
+    return dp

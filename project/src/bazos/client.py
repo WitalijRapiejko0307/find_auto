@@ -1,0 +1,406 @@
+from __future__ import annotations
+
+import asyncio
+import re
+from dataclasses import dataclass
+from typing import Any
+from urllib.parse import urljoin
+
+import httpx
+from bs4 import BeautifulSoup
+
+BASE_URL = "https://auto.bazos.cz"
+PAGE_SIZE = 40
+
+_BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/120.0.0.0 Safari/537.36"
+)
+
+_REMOVED_MARKERS = (
+    "inzerát neexistuje",
+    "inzerat neexistuje",
+    "inzerát byl smazán",
+    "inzerat byl smazan",
+    "inzerát nenalezen",
+    "inzerat nenalezen",
+)
+
+_INZERAT_HREF_RE = re.compile(r"/inzerat/(\d+)/([^\"'?#]+)")
+
+
+@dataclass
+class ListingCard:
+    bazos_id: int
+    url: str
+    title: str
+    snippet: str
+    price_czk: int | None
+    city: str | None
+    zip_code: str | None
+    thumbnail_url: str | None
+    published_label: str | None
+
+
+@dataclass
+class ListingDetail:
+    bazos_id: int
+    url: str
+    title: str
+    description: str
+    price_czk: int | None
+    city: str | None
+    zip_code: str | None
+    photo_urls: list[str]
+    removed: bool
+
+
+def parse_price_czk(text: str | None) -> int | None:
+    if not text:
+        return None
+    digits = re.sub(r"\D", "", text)
+    if not digits:
+        return None
+    return int(digits)
+
+
+def _normalize_whitespace(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _absolute_url(href: str | None) -> str | None:
+    if not href:
+        return None
+    return urljoin(BASE_URL, href)
+
+
+def _parse_location(raw: str | None) -> tuple[str | None, str | None]:
+    if not raw:
+        return None, None
+    parts = [p.strip() for p in raw.split("<br>") if p.strip()]
+    if not parts:
+        # BeautifulSoup get_text with newlines
+        parts = [line.strip() for line in raw.splitlines() if line.strip()]
+    if len(parts) >= 2:
+        return parts[0], parts[1]
+    if len(parts) == 1:
+        if re.fullmatch(r"\d{3}\s?\d{2}", parts[0].replace(" ", "")):
+            normalized = parts[0].replace(" ", "")
+            if len(normalized) == 5:
+                return None, f"{normalized[:3]} {normalized[3:]}"
+        return parts[0], None
+    return None, None
+
+
+def _extract_bazos_id_from_url(url: str) -> int | None:
+    match = _INZERAT_HREF_RE.search(url)
+    if not match:
+        return None
+    return int(match.group(1))
+
+
+def _listing_path_from_href(href: str) -> str | None:
+    match = _INZERAT_HREF_RE.search(href)
+    if not match:
+        return None
+    return f"/inzerat/{match.group(1)}/{match.group(2)}"
+
+
+def parse_list_html(html: str) -> list[ListingCard]:
+    soup = BeautifulSoup(html, "html.parser")
+    cards: list[ListingCard] = []
+    seen: set[int] = set()
+
+    for block in soup.select("div.inzeraty.inzeratyflex"):
+        link = block.select_one(
+            "h2.nadpis a[href*='/inzerat/'], span.nadpis a[href*='/inzerat/']"
+        )
+        if link is None:
+            thumb_link = block.select_one("a[href*='/inzerat/']")
+            if thumb_link is None:
+                continue
+            link = thumb_link
+
+        href = link.get("href", "")
+        bazos_id = _extract_bazos_id_from_url(href)
+        if bazos_id is None or bazos_id in seen:
+            continue
+        seen.add(bazos_id)
+
+        path = _listing_path_from_href(href)
+        url = _absolute_url(path or href)
+        if not url:
+            continue
+
+        title = _normalize_whitespace(link.get_text(" ", strip=True))
+        popis = block.select_one("div.popis")
+        snippet = _normalize_whitespace(popis.get_text(" ", strip=True)) if popis else ""
+
+        price_el = block.select_one("div.inzeratycena")
+        price_czk = parse_price_czk(price_el.get_text() if price_el else None)
+
+        loc_el = block.select_one("div.inzeratylok")
+        loc_html = str(loc_el) if loc_el else ""
+        city, zip_code = _parse_location(loc_html if loc_el else None)
+        if loc_el and not city and not zip_code:
+            loc_text = loc_el.get_text("\n", strip=True)
+            city, zip_code = _parse_location(loc_text)
+
+        img = block.select_one("img.obrazek")
+        thumbnail_url = img.get("src") if img and img.get("src") else None
+        if thumbnail_url and thumbnail_url.startswith("/"):
+            thumbnail_url = urljoin(BASE_URL, thumbnail_url)
+
+        published_el = block.select_one("span.velikost10")
+        published_label = (
+            _normalize_whitespace(published_el.get_text(" ", strip=True))
+            if published_el
+            else None
+        )
+
+        cards.append(
+            ListingCard(
+                bazos_id=bazos_id,
+                url=url,
+                title=title,
+                snippet=snippet,
+                price_czk=price_czk,
+                city=city,
+                zip_code=zip_code,
+                thumbnail_url=thumbnail_url,
+                published_label=published_label,
+            )
+        )
+
+    return cards
+
+
+def _detail_photos(soup: BeautifulSoup) -> list[str]:
+    urls: list[str] = []
+    seen: set[str] = set()
+    carousel = soup.select_one("div.fliobal div.carousel")
+    if carousel is None:
+        return urls
+    for img in carousel.select("img.carousel-cell-image"):
+        src = img.get("data-flickity-lazyload") or img.get("src")
+        if not src or "/img/" not in src:
+            continue
+        full = re.sub(r"/img/\d+t/", "/img/", src)
+        if full not in seen:
+            seen.add(full)
+            urls.append(full)
+    return urls
+
+
+def _detail_location(soup: BeautifulSoup) -> tuple[str | None, str | None]:
+    for row in soup.select("table tr"):
+        cells = row.find_all("td", recursive=False)
+        if len(cells) < 2:
+            continue
+        label = cells[0].get_text(" ", strip=True).lower().rstrip(":")
+        if label != "lokalita":
+            continue
+        zip_code: str | None = None
+        city: str | None = None
+        for cell in cells[1:]:
+            for link in cell.find_all("a", href=True):
+                text = _normalize_whitespace(link.get_text())
+                href = link["href"]
+                if "inzeraty" in href and text:
+                    city = text
+                elif re.fullmatch(r"\d{3}\s\d{2}", text):
+                    zip_code = text
+        return city, zip_code
+    return None, None
+
+
+def _page_indicates_removed(html: str) -> bool:
+    lowered = html.lower()
+    return any(marker in lowered for marker in _REMOVED_MARKERS)
+
+
+def parse_detail_html(html: str, url: str) -> ListingDetail:
+    bazos_id = _extract_bazos_id_from_url(url) or 0
+    if _page_indicates_removed(html):
+        return ListingDetail(
+            bazos_id=bazos_id,
+            url=url,
+            title="",
+            description="",
+            price_czk=None,
+            city=None,
+            zip_code=None,
+            photo_urls=[],
+            removed=True,
+        )
+
+    soup = BeautifulSoup(html, "html.parser")
+    title_el = soup.select_one("h1.nadpisdetail")
+    if title_el is None:
+        title_el = soup.select_one("div.inzeratydetnadpis h1, h1.nadpis")
+
+    title = _normalize_whitespace(title_el.get_text(" ", strip=True)) if title_el else ""
+
+    desc_el = soup.select_one("div.popisdetail")
+    if desc_el is None:
+        desc_el = soup.select_one("div.maincontent div.popisdetail")
+    description = ""
+    if desc_el:
+        description = desc_el.get_text("\n", strip=True)
+
+    price_czk: int | None = None
+    for row in soup.select("table tr"):
+        cells = row.find_all("td")
+        if cells and cells[0].get_text(strip=True).lower().startswith("cena"):
+            if len(cells) > 1:
+                price_czk = parse_price_czk(cells[-1].get_text())
+            break
+    if price_czk is None:
+        price_el = soup.select_one("div.inzeratycena span[translate='no']")
+        if price_el is None:
+            price_el = soup.select_one("div.inzeratycena")
+        price_czk = parse_price_czk(price_el.get_text() if price_el else None)
+
+    city, zip_code = _detail_location(soup)
+    photo_urls = _detail_photos(soup)
+
+    removed = not title and not description
+
+    return ListingDetail(
+        bazos_id=bazos_id,
+        url=url,
+        title=title,
+        description=description,
+        price_czk=price_czk,
+        city=city,
+        zip_code=zip_code,
+        photo_urls=photo_urls,
+        removed=removed,
+    )
+
+
+class BazosClient:
+    def __init__(self, client: httpx.AsyncClient | None = None, pause_seconds: float = 1.0):
+        self._owns_client = client is None
+        if client is None:
+            client = httpx.AsyncClient(
+                headers={"User-Agent": _BROWSER_UA},
+                follow_redirects=True,
+                timeout=httpx.Timeout(30.0),
+            )
+        self._client = client
+        self.pause_seconds = pause_seconds
+
+    async def aclose(self) -> None:
+        if self._owns_client:
+            await self._client.aclose()
+
+    async def __aenter__(self) -> BazosClient:
+        return self
+
+    async def __aexit__(self, *args: Any) -> None:
+        await self.aclose()
+
+    def _search_url(self, brand_slug: str, page_offset: int) -> str:
+        slug = brand_slug.strip("/")
+        if page_offset <= 0:
+            return f"{BASE_URL}/{slug}/"
+        return f"{BASE_URL}/{slug}/{page_offset}/"
+
+    def _search_params(
+        self,
+        query: str,
+        price_from: int | None,
+        price_to: int | None,
+        zip_code: str | None,
+        radius_km: int | None,
+        page_offset: int,
+    ) -> dict[str, str]:
+        params: dict[str, str] = {"kitx": "ano", "humkreis": str(radius_km if radius_km is not None else 25)}
+        if query:
+            params["hledat"] = query
+        if price_from is not None:
+            params["cenaod"] = str(price_from)
+        if price_to is not None:
+            params["cenado"] = str(price_to)
+        if zip_code:
+            params["hlokalita"] = zip_code
+        if page_offset > 0:
+            params["crp"] = str(page_offset)
+        return params
+
+    async def search(
+        self,
+        brand_slug: str,
+        query: str = "",
+        price_from: int | None = None,
+        price_to: int | None = None,
+        zip_code: str | None = None,
+        radius_km: int | None = 25,
+        max_pages: int = 1,
+    ) -> list[ListingCard]:
+        results: list[ListingCard] = []
+        seen_ids: set[int] = set()
+
+        for page_index in range(max_pages):
+            if page_index > 0 and self.pause_seconds > 0:
+                await asyncio.sleep(self.pause_seconds)
+
+            page_offset = page_index * PAGE_SIZE
+            url = self._search_url(brand_slug, page_offset)
+            params = self._search_params(
+                query, price_from, price_to, zip_code, radius_km, page_offset
+            )
+            response = await self._client.get(url, params=params)
+            response.raise_for_status()
+            page_cards = self.parse_list_html(response.text)
+            if not page_cards:
+                break
+            for card in page_cards:
+                if card.bazos_id not in seen_ids:
+                    seen_ids.add(card.bazos_id)
+                    results.append(card)
+
+        return results
+
+    async def fetch_detail(self, bazos_id: int, url: str | None = None) -> ListingDetail:
+        if url is None:
+            raise ValueError("url is required when the listing path slug is unknown")
+        if not url.startswith("http"):
+            url = _absolute_url(url) or url
+
+        response = await self._client.get(url)
+        if response.status_code == 404:
+            return ListingDetail(
+                bazos_id=bazos_id,
+                url=url,
+                title="",
+                description="",
+                price_czk=None,
+                city=None,
+                zip_code=None,
+                photo_urls=[],
+                removed=True,
+            )
+
+        detail = self.parse_detail_html(response.text, url)
+        if detail.bazos_id == 0:
+            detail = ListingDetail(
+                bazos_id=bazos_id,
+                url=url,
+                title=detail.title,
+                description=detail.description,
+                price_czk=detail.price_czk,
+                city=detail.city,
+                zip_code=detail.zip_code,
+                photo_urls=detail.photo_urls,
+                removed=detail.removed,
+            )
+        return detail
+
+    def parse_list_html(self, html: str) -> list[ListingCard]:
+        return parse_list_html(html)
+
+    def parse_detail_html(self, html: str, url: str) -> ListingDetail:
+        return parse_detail_html(html, url)

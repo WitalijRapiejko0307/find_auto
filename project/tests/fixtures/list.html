@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<title>Škoda bazar - Auto | Bazoš.cz</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="description" content="Kategorie Škoda bazar. Vybírejte z 31 419 inzerátů. Prodej snadno a rychle na Bazoši. Přes půl milionů uživatelů za den."><meta property="og:title" content="Škoda bazar - Auto">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bazos.cz">
+<meta property="og:description" content="Kategorie Škoda bazar. Vybírejte z 31 419 inzerátů. Prodej snadno a rychle na Bazoši. Přes půl milionů uživatelů za den.">
+<link rel="canonical" href="https://auto.bazos.cz/skoda/"><meta property="fb:admins" content="1055875657">
+<link rel="stylesheet" href="https://www.bazos.cz/bazos71s.css" type="text/css"><link rel="preload" as="image" href="https://www.bazos.cz/obrazky/bazos.svg">
+<link rel="stylesheet" href="https://www.bazos.cz/bazosprint.css" type="text/css" media="print">
+<link rel="icon" href="https://www.bazos.cz/favicon.svg" type="image/svg+xml">
+<link rel="icon" HREF="https://www.bazos.cz/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="https://www.bazos.cz/apple-touch-icon.png">
+<script async src="https://fundingchoicesmessages.google.com/i/pub-3645948300403337?ers=1"></script><script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "z7swtl3rz0");
+    clarity('set', 'pp', '40');
+</script><script async="async" src="https://www.google.com/adsense/search/ads.js"></script>
+<script type="text/javascript" charset="utf-8">
+(function(g,o){g[o]=g[o]||function(){(g[o]['q']=g[o]['q']||[]).push(
+  arguments)},g[o]['t']=1*new Date})(window,'_googCsa');
+</script><script>
+var xhr = new XMLHttpRequest();
+var naseptavac_value = '';
+function naseptavac(value) {
+  if (value=='')  {
+  	naseptavac_value = '';
+  	document.getElementById('vysledek').innerHTML='';
+  	}
+else {
+	if (naseptavac_value == value) {
+		return false;
+	}
+	naseptavac_value = value;
+	setTimeout(function () {
+		if (naseptavac_value != value) {
+			return false;
+		}
+		xhr.onreadystatechange = function() {
+ 		 if (this.readyState == 4 && naseptavac_value == value){
+				document.getElementById('vysledek').innerHTML = this.responseText;
+			}
+ 		 };
+		xhr.open("POST", '/suggest.php');
+		xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhr.send('rubnas=AU&catnas=93&qnas='+encodeURIComponent(naseptavac_value));
+	}, 250);
+}
+}
+
+var naseptavacpsc_value = '';
+function naseptavacpsc(value) {
+  if (value=='')  {
+  	naseptavacpsc_value = '';
+  	document.getElementById('vysledekpsc').innerHTML='<table cellpadding=\"3\" cellspacing=\"0\" class=\"tablenaspsc\"><tr><td class=\"act\" onclick=\"getLocation();\"><b>Inzeráty v okolí</b></td></tr></table>';
+  	}
+else {
+	if (naseptavacpsc_value == value) {
+		return false;
+	}
+	naseptavacpsc_value = value;
+	setTimeout(function () {
+		if (naseptavacpsc_value != value) {
+			return false;
+		}
+		xhr.onreadystatechange = function() {
+ 		 if (this.readyState == 4 && naseptavacpsc_value == value){
+				document.getElementById('vysledekpsc').innerHTML = this.responseText;
+			}
+ 		 };
+		xhr.open("POST", '/suggestpsc.php');
+		xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhr.send('qnaspsc='+encodeURIComponent(naseptavacpsc_value));
+	}, 250);
+}
+}
+
+function getLocation() {
+if (navigator.geolocation) {navigator.geolocation.getCurrentPosition(showPosition);}
+else {document.getElementById('hlokalita').value = '';}
+}
+function showPosition(position) {
+		xhr.onreadystatechange = function() {
+ 		 if (this.readyState == 4){
+				document.getElementById('hlokalita').value = this.responseText;
+				document.forms['formt'].submit();
+			}
+ 		 };
+		xhr.open("POST", '/zip.php');
+		xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhr.send('latitude='+encodeURIComponent(position.coords.latitude)+'&longitude='+encodeURIComponent(position.coords.longitude));
+}
+
+var agent_value = '';
+function agentclick() {
+  if (document.getElementById('agentmail').value=='')  {
+  	document.getElementById("agentmail").focus();
+    return false;
+  	}
+else {
+agent_value = document.getElementById('agentmail').value;
+xhr.onreadystatechange = function() {
+  if (this.readyState == 4){
+				document.getElementById('overlay').innerHTML = this.responseText;
+			}
+  };
+xhr.open("POST", '/agent.php');
+xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+xhr.send('hledat=&rubrikav=AU&hlokalita=&humkreis=&cenaod=&cenado=&cat=93&typ=&agentmail='+encodeURIComponent(agent_value));
+}
+}
+
+function odeslatrequest(value,params) {
+xhr.onreadystatechange = function() {
+  if (this.readyState == 4){
+				document.getElementById('overlay').innerHTML = this.responseText;
+			}
+  };
+xhr.open("POST", value);
+xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+xhr.send(params);
+}
+function overlay() {
+	el = document.getElementById("overlay");
+	el.style.display = (el.style.display == "inline") ? "none" : "inline";
+}
+function odeslatakci(postaction,value1,value2,value3) {
+document.getElementById('postaction').value = postaction;
+document.getElementById("postv1").value = value1;
+document.getElementById("postv2").value = value2;
+document.getElementById("postv3").value = value3;
+document.formaction.submit();
+}
+</script>
+</head>
+
+<body>
+
+
+<div class="sirka">
+<div class="listalogor">
+<div class="listalogol"><a href="https://www.bazos.cz/" title="Bazos.cz - Inzerce, bazar"><img src="https://www.bazos.cz/obrazky/bazos.svg" width="199" height="34" alt="Bazos.cz - Inzerce, inzeráty"></a></div>
+<div class="listalogom"><b>... bazar pro každého</b></div>
+<div class="listalogop"><a href="https://www.bazos.cz/oblibene.php"><b>Oblíbené inzeráty</b></a> <a href="https://www.bazos.cz/moje-inzeraty.php"><b>Moje inzeráty</b></a> <a href="https://www.bazos.cz/pridat-inzerat.php#AU"><b><span class=pridati>Přidat inzerát</span></b></a></div>
+</div>
+<form name="formt" id="formt" method=get >
+<div class="listah">
+<div class="rubriky">
+<b>
+Co: <span class=vysokoli><span id="vysledek"></span><input type="search" onkeyup="naseptavac(this.value);" id=hledat name=hledat size="17" maxlength="256" value="" autocomplete="off" title="Co? Vyhledávaný výraz"></span>
+
+<select name="rubriky" onchange='this.form.submit();' title="Vyber rubriku">
+<option value="www">Všechny rubriky</option>
+<option value="auto" selected>Auto</option><option value="deti">Děti</option><option value="dum">Dům a zahrada</option><option value="elektro">Elektro</option><option value="foto">Foto</option><option value="hudba">Hudba</option><option value="knihy">Knihy</option><option value="mobil">Mobily</option><option value="motorky">Motorky</option><option value="nabytek">Nábytek</option><option value="obleceni">Oblečení</option><option value="pc">PC</option><option value="prace">Práce</option><option value="reality">Reality</option><option value="sluzby">Služby</option><option value="sport">Sport</option><option value="stroje">Stroje</option><option value="vstupenky">Vstupenky</option><option value="zvirata">Zvířata</option><option value="ostatni">Ostatní</option></select>
+
+Lokalita: <span class=vysokolipsc><span id="vysledekpsc"></span><input type="search" name="hlokalita" id="hlokalita" onkeyup="naseptavacpsc(this.value);" onclick="naseptavacpsc(this.value);" value="" size="4" maxlength="25" autocomplete="off" title="Kde? PSČ (místo)" style="-webkit-appearance: none;"></span>
+Okolí: <input name="humkreis" title="Okolí v km" value="25" size="3" style="width: 25px;"> km
+Cena od: <input name=cenaod title="Cena od Kč" maxlength="12" size="5" value=""> - do: <input name=cenado title="Cena do Kč" maxlength="12" size="5" value=""> Kč <input type="submit" name="Submit" value="Hledat">
+<input type="hidden" name="order" id="order"><input type="hidden" name="crp" id="crp"><input type="hidden" id="kitx" name="kitx" value="ano"></b>
+</div>
+</div>
+</form>
+<div class="drobky"><a href="https://www.bazos.cz/" title="Inzerce Bazoš">Hlavní stránka</a>  > <a href="https://auto.bazos.cz">Auto</a> > <h1 class="nadpiskategorie">Škoda</h1></div>
+<br>
+
+
+<div class="flexmain"><div class="menuleft"><div class="nadpismenu">Osobní auta</div>
+<div class="barvalmenu">
+<div class="barvaleva">
+<a href="/alfa/" >Alfa Romeo</a>
+<a href="/audi/" >Audi</a>
+<a href="/bmw/" >BMW</a>
+<a href="/citroen/" >Citroën</a>
+<a href="/dacia/" >Dacia</a>
+<a href="/fiat/" >Fiat</a>
+<a href="/ford/" >Ford</a>
+<a href="/honda/" >Honda</a>
+<a href="/hyundai/" >Hyundai</a>
+<a href="/chevrolet/" >Chevrolet</a>
+<a href="/kia/" >Kia</a>
+<a href="/mazda/" >Mazda</a>
+<a href="/mercedes/" >Mercedes-Benz</a>
+<a href="/mitsubishi/" >Mitsubishi</a>
+<a href="/nissan/" >Nissan</a>
+<a href="/opel/" >Opel</a>
+<a href="/peugeot/" >Peugeot</a>
+<a href="/renault/" >Renault</a>
+<a href="/seat/" >Seat</a>
+<a href="/suzuki/" >Suzuki</a>
+<a href="/skoda/"  id=zvyraznenikat>Škoda</a>
+<a href="/toyota/" >Toyota</a>
+<a href="/volkswagen/" >Volkswagen</a>
+<a href="/volvo/" >Volvo</a>
+<a href="/ostatni/" >Ostatní značky</a>
+<br>
+<a href="https://elektro.bazos.cz/autoradia/">Autorádia</a>
+<a href="https://pc.bazos.cz/gps/">GPS navigace</a>
+<a href="/havarovana/" >Havarovaná auta</a>
+<a href="/nahradnidily/" >Náhradní díly</a>
+<a href="/pneumatiky/" >Pneumatiky, kola</a>
+<a href="/prislusenstvi/" >Příslušenství</a>
+<a href="/tuning/" >Tuning</a>
+<a href="/veterani/" >Veteráni</a>
+</div></div>
+
+<br>
+<div class="nadpismenu">Užitková vozidla</div>
+<div class="barvalmenu">
+<div class="barvaleva">
+<a href="/autobusy/" >Autobusy</a>
+<a href="/dodavka/" >Dodávky</a>
+<a href="/mikrobus/" >Mikrobusy</a>
+<a href="/karavany/" >Karavany, obytná auta</a>
+<a href="/nakladni/" >Nákladní auta</a>
+<a href="/pickup/" >Pick-up</a>
+<a href="/voziky/" >Vozíky, přívěsy</a>
+<a href="https://stroje.bazos.cz/">Stroje</a>
+<a href="/ostatniuzitkova/" >Ostatní</a>
+<br>
+<a href="/havarovanauzitkova/" >Havarovaná</a>
+<a href="/nahradnidilyuzitkova/" >Náhradní díly</a>
+</div>
+</div>
+<br>
+
+<div class="nadpismenu">Moto</div>
+<div class="barvalmenu">
+<div class="barvaleva">
+<a href="https://motorky.bazos.cz/">Motorky, Skútry</a>
+</div></div>
+
+<br><div class="mobilskryt" style="text-align: center;">
+<a style="font-size: 13px;text-decoration: none;color:#000000;" href="https://www.jasminka.cz/kniha/jiri-janca-josef-a-zentrich-herbar-lecivych-rostlin-komplet-1-7dil.html" target="_blank" rel=”nofollow”><b>Knihkupectví Jasmínka</b><br>
+<span style="font-size: 13px;text-decoration: none;color:#ff6600;">
+<span style="color:#000000;">Jiří Janča, Josef A. Zentrich:</span> Herbář léčivých rostlin - komplet 1.-7.díl<br><img src="https://www.jasminka.cz/images/v/herbarcv.jpg" width="100" alt="Knihkupectví Jasmínka" title="Knihkupectví Jasmínka" style="border: 1px solid Black;margin: 4px;">
+<br>
+<img src="https://www.bazos.cz/kosik.svg" alt="Jasminka" height="22" style="border: 0px;"> koupit</span></a></div>
+
+</div><div class="maincontent">
+
+
+<div class="listainzerat inzeratyflex">
+<div class="inzeratynadpis"><img src="https://www.bazos.cz/obrazky/list.gif" width="18" height="16" alt="List inzerátů" class=gallerylista> <form name="formgal" id="formgal" method="post" style="display: inline;"><input type="hidden" name="gal" value="g"><input type="image" alt="Submit" src="https://www.bazos.cz/obrazky/gallery.gif" width="18" height="16" class="gallerylist inputgal"></form> Zobrazeno 1-40 inzerátů z 31 419</div>
+<div class="inzeratycena"><b><span onclick="document.getElementById('order').value=1;document.forms['formt'].submit();" class="paction">Cena</span></b></div>
+<div class="inzeratylok">Lokalita</div>
+<div class="inzeratyview"><span onclick="document.getElementById('order').value=3;document.forms['formt'].submit();" class="paction">Zobrazeno</span></div>
+</div><form name="formaction" method="post" style="display: inline;"><input type="hidden" id="postaction" name="postaction" value=""><input type="hidden" id="postv1" name="postv1" value=""><input type="hidden" id="postv2" name="postv2" value=""><input type="hidden" id="postv3" name="postv3" value=""></form><button type="button" onclick="odeslatrequest('/agent.php','teloverit=');overlay();">Nové inzeráty e-mailem</button>
+	<div id="overlay">
+     <div></div>
+</div>
+
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/226928065/skoda-fabia-4-10tsi-ambition-70kw-cz-1maj-2022.php"><img src="https://www.bazos.cz/img/1t/065/226928065.jpg?t=1796231365" class="obrazek" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/226928065/skoda-fabia-4-10tsi-ambition-70kw-cz-1maj-2022.php">Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Vozidlo je po prvním majiteli s pravidelným servisem. Připravené na zimu, obuté na nových zimních pneumatikách! 
+Jasný původ - koupené nové v CZ, CEBIA k dispozici!
+K vozu všechny klíče včetně veškeré palubní literatury
+Záruka na původ a počet naj ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  249 999 Kč</span></b></div>
+<div class="inzeratylok">Blansko<br>680 01</div>
+<div class="inzeratyview">496 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','226928065');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','226928065');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19006859','19051331','Profi-car.cz');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','226928065');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227243782/skoda-octavia-4-combi-tdi-110kw-dsg-matrix-kamera-zaruka.php"><img src="https://www.bazos.cz/img/1t/782/227243782.jpg?t=1796225804" class="obrazek" alt="Škoda Octavia 4 Combi TDI 110kW DSG Matrix Kamera - Záruka" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227243782/skoda-octavia-4-combi-tdi-110kw-dsg-matrix-kamera-zaruka.php">Škoda Octavia 4 Combi TDI 110kW DSG Matrix Kamera - Záruka</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Octavia 4 Combi Style 2.0 TDI 110kW DSG / Matrix Led / Virtual Cockpit / ALU 17''+ ALU 16''
+
+- Najeto 172 463 km.
+- Jezdí od 7/2020.
+- VIN: TMBJJ7NX6LY024261.
+- Cena: 342 000 Kč. Bez možnosti odpočtu DPH.
+- Ověřeno autorizovaným servisem. ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  342 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 10<br>101 00</div>
+<div class="inzeratyview">220 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227243782');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227243782');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19055983','19002139','Autodraft');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227243782');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227186014/skoda-fabia-12-i-combi-benzin-najeto-jen-94-tis-km.php"><img src="https://www.bazos.cz/img/1t/014/227186014.jpg?t=1796220726" class="obrazek" alt="ŠKODA FABIA 1.2 i COMBI BENZÍN NAJETO JEN 94 TIS KM" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227186014/skoda-fabia-12-i-combi-benzin-najeto-jen-94-tis-km.php">ŠKODA FABIA 1.2 i COMBI BENZÍN NAJETO JEN 94 TIS KM</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>ŠKODA FABIA 1.2 i COMBI BENZÍN NAJETO JEN 94 TIS KM
+
+Informace o autě a rezervace na tel. 777 806 905;
+Prohlídky vozidel pouze po předchozí telefonické dohodě.Uvedené ceny jsou akční, info o akcích u prodejce, info o splátkách platné pro podnikate ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  89 900 Kč</span></b></div>
+<div class="inzeratylok">Bruntál<br>792 01</div>
+<div class="inzeratyview">326 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227186014');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227186014');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19000209','19009550','AUTAnaSPLATKY');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227186014');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227239929/skoda-octavia-4-combi-20-tdi-110kw-dsg-matrix-hud-zaruka.php"><img src="https://www.bazos.cz/img/1t/929/227239929.jpg?t=1796218443" class="obrazek" alt="Škoda Octavia 4 Combi 2.0 TDI 110kW DSG Matrix HUD - Záruka" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227239929/skoda-octavia-4-combi-20-tdi-110kw-dsg-matrix-hud-zaruka.php">Škoda Octavia 4 Combi 2.0 TDI 110kW DSG Matrix HUD - Záruka</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Octavia 4 Combi Style 2.0 TDI 110kW DSG / Multipler Matrix-Beam LED s AFS / Head-up / Navigace Columbus / SunSet / Zimní kola 16" a letní 17" Rotare Aero
+
+- Najeto 99 062 km.
+- Jezdí od 4/2021.
+- VIN: TMBJJ7NX0MY133980.
+- Cena: 427 000 Kč. ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  427 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 10<br>101 00</div>
+<div class="inzeratyview">208 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227239929');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227239929');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19055983','19002139','Autodraft');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227239929');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/226880637/skoda-octavia-iv-20tdi-dsg-nehavarovane-2023-cr.php"><img src="https://www.bazos.cz/img/1t/637/226880637.jpg?t=1796210179" class="obrazek" alt="ŠKODA OCTAVIA IV 2.0TDI DSG NEHAVAROVANÉ 2023, ČR" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/226880637/skoda-octavia-iv-20tdi-dsg-nehavarovane-2023-cr.php">ŠKODA OCTAVIA IV 2.0TDI DSG NEHAVAROVANÉ 2023, ČR</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>ŠKODA OCTAVIA 2.0TDI EDITION+,
+
+VOZIDLO PO 1.MAJITELI, PRAVIDELNÝ ZNAČKOVÝ SERVIS, V MINULOSTI NEBYLO HAVAROVANÉ . PRO BLIŽŠÍ INFORMACE VOLEJTE 602227340.
+
+První registrace: 07/2023
+Rok výroby: 2023
+STK: 07/2027
+Stav tachometru: 108.000km
+Pal ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  347 900 Kč</span></b></div>
+<div class="inzeratylok">Bruntál<br>792 01</div>
+<div class="inzeratyview">513 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','226880637');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','226880637');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19005086','19007190','dal%C5%A1%C3%AD+nab%C3%ADdka+vozidel+ZDE');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','226880637');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227230774/skoda-kamiq-15-tsi-110kw-30-994-km-puvodni-lak-1maji.php"><img src="https://www.bazos.cz/img/1t/774/227230774.jpg?t=1796203552" class="obrazek" alt="Škoda Kamiq 1.5 TSI 110kW / 30 994 Km / Původní lak / 1.maji" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227230774/skoda-kamiq-15-tsi-110kw-30-994-km-puvodni-lak-1maji.php">Škoda Kamiq 1.5 TSI 110kW / 30 994 Km / Původní lak / 1.maji</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Kamiq 1.5 TSI 110kW Manuál / Adaptivní tempomat + Front Assist / Kamera + senzory vpředu i vzadu / Letní 17''ALU + zimní sada
+
+- Najeto 30 994 km.
+- Jezdí od 8/2023.
+- VIN: TMBGK9NW4P3142421.
+- Cena: 426 000 Kč. DPH si odečtete.
+- Ověřeno ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  426 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 10<br>101 00</div>
+<div class="inzeratyview">374 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227230774');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227230774');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19055983','19002139','Autodraft');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227230774');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227230593/skoda-kodiaq-20-tdi-110kw-dsg-columbus-kamera-virtual.php"><img src="https://www.bazos.cz/img/1t/593/227230593.jpg?t=1796203336" class="obrazek" alt="Škoda Kodiaq 2.0 TDI 110kW DSG / Columbus / Kamera / Virtuál" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227230593/skoda-kodiaq-20-tdi-110kw-dsg-columbus-kamera-virtual.php">Škoda Kodiaq 2.0 TDI 110kW DSG / Columbus / Kamera / Virtuál</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Kodiaq 2.0 TDI 110kW DSG / Columbus / Kamera / Virtuální kokpit / Keyless Entry / SunSet + akustická skla / Moon White, 18" Alu
+
+- Najeto 152 258 km.
+- Jezdí od 3/2023.
+- VIN: TMBJJ7NS7P8033710.
+- Cena: 497 000 Kč. DPH si odečtete.
+- Ověř ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  497 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 10<br>101 00</div>
+<div class="inzeratyview">372 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227230593');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227230593');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19055983','19002139','Autodraft');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227230593');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227210624/skoda-octavia-4-15tsi-110kw-manual-stylematrixtazne2021.php"><img src="https://www.bazos.cz/img/1t/624/227210624.jpg?t=1796200376" class="obrazek" alt="Škoda Octavia 4 1.5TSI 110kw Manual Style,Matrix,Tažné,2021" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227210624/skoda-octavia-4-15tsi-110kw-manual-stylematrixtazne2021.php">Škoda Octavia 4 1.5TSI 110kw Manual Style,Matrix,Tažné,2021</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Připravujeme do prodeje.Škoda Octavia IV 1.5TSI 110kw s 6.st manuální převodovkou.Datum první registrace 2021,najeto 144 500km,1.majitel
+
+▶️Nehavarované,nelakované
+
+Perfektní technický i optický stav.Vypadá na poloviční nájezd kilometrů,udržovaný ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  379 000 Kč</span></b></div>
+<div class="inzeratylok">Rychnov nad Kněžnou<br>516 01</div>
+<div class="inzeratyview">705 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227210624');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227210624');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19129451','19137807','AutoDvo%C5%99%C3%A1k+-+nab%C3%ADdka+voz%C5%AF+zde');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227210624');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227222736/octavia-4-combi-20-tdi-110kw-dsg-tazne-zarizeni-2024.php"><img src="https://www.bazos.cz/img/1t/736/227222736.jpg?t=1796195807" class="obrazek" alt="Octavia 4 Combi 2.0 TDI 110kW DSG Tažné Matrix 2024 - Záruka" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227222736/octavia-4-combi-20-tdi-110kw-dsg-tazne-zarizeni-2024.php">Octavia 4 Combi 2.0 TDI 110kW DSG Tažné Matrix 2024 - Záruka</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Octavia 4 Combi Selection 2.0 TDI 110kW DSG / Tažné zařízení / Matrix LED / Suedia/kůže / Head-up displej
+
+- Najeto 142 908 km.
+- Jezdí od 7/2024.
+- VIN: TMBJJ8NX6SY021316.
+- Cena: 542 000 Kč. DPH si odečtete.
+- Ověřeno autorizovaným serv ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  542 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 10<br>101 00</div>
+<div class="inzeratyview">361 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227222736');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227222736');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19055983','19002139','Autodraft');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227222736');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227220104/octavia-3-12tsi-najeto-186tis-pekna.php"><img src="https://www.bazos.cz/img/1t/104/227220104.jpg?t=1796192834" class="obrazek" alt="Octavia 3 - 1.2Tsi  najeto 186tis | Pěkná" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227220104/octavia-3-12tsi-najeto-186tis-pekna.php">Octavia 3 - 1.2Tsi  najeto 186tis | Pěkná</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>ŠKODA OCTAVIA III 1.2 TSI 77 kW | 2013 | TEMPOMAT | DIGITÁLNÍ KLIMA
+
+Rok výroby: 8/2013
+Najeto: 186 998 km
+Motor: 1.2 TSI 77 kW EA211
+Převodovka: 6stupňová manuální
+Původ: Německo
+Barva: bílá
+
+Zachovalá Škoda Octavia III s benzínovým motorem ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  169 000 Kč</span></b></div>
+<div class="inzeratylok">Břeclav<br>690 02</div>
+<div class="inzeratyview">729 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227220104');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227220104');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19131155','19128874','Michal+%E2%80%93+ihned+k+odb%C4%9Bru');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227220104');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227210149/skoda-superb-3-combi-20tdi-110kw-2022-cr-dph-style.php"><img src="https://www.bazos.cz/img/1t/149/227210149.jpg?t=1796151751" class="obrazek" alt="Škoda Superb 3 Combi 2.0TDI 110kW 2022 ČR DPH Style" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227210149/skoda-superb-3-combi-20tdi-110kw-2022-cr-dph-style.php">Škoda Superb 3 Combi 2.0TDI 110kW 2022 ČR DPH Style</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 12.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Škoda Superb 3 Combi Style s motorem 2.0 TDI 110 kW a manuální převodovkou.
+
+✔ koupeno v čr
+✔ nehavarované
+✔ pouze autorizovaný servis
+✔ 3x klíč, origo dokumentace
+
+Auto jezdilo převážně dálniční trasy do Německa, proto má vyšší nájezd, ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  379 000 Kč</span></b></div>
+<div class="inzeratylok">Mladá Boleslav<br>293 01</div>
+<div class="inzeratyview">1069 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227210149');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227210149');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19103704','19085065','LIG');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227210149');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227203442/skoda-octavia-iv-20tdi-110kw-style-koupcr202273100km.php"><img src="https://www.bazos.cz/img/1t/442/227203442.jpg?t=1796147668" class="obrazek" alt="ŠKODA OCTAVIA IV 2.0TDi 110kW STYLE Koup.ČR,2022,73.100km" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227203442/skoda-octavia-iv-20tdi-110kw-style-koupcr202273100km.php">ŠKODA OCTAVIA IV 2.0TDi 110kW STYLE Koup.ČR,2022,73.100km</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 12.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>XXX POZOR NEJEDNÁ SE O DOVOZ ZE ZAHRANIČÍ!xxx- nehrozí riziko stočeného tachometru a právních vad jako u dovozu!
+
+Prodám i na splátky-ŠKODA OCTAVIA 4 combi 2,0TDI 110kW STYLE Koup.ČR,1.maj.,DPH,Servisní kniha
+
+Pro podnikatele a firmy odpočet DPH! ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  399 900 Kč</span></b></div>
+<div class="inzeratylok">Olomouc<br>772 00</div>
+<div class="inzeratyview">781 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227203442');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227203442');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19000687','19141064','TOM%C3%81%C5%A0+KADULA-MOJE+NAB%C3%8DDKA+AUT');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227203442');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227198837/skoda-karoq-facelift-15-tsi-110-kw-dsg-style.php"><img src="https://www.bazos.cz/img/1t/837/227198837.jpg?t=1796150090" class="obrazek" alt="Škoda Karoq Facelift 1.5 TSI 110 kW DSG Style" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227198837/skoda-karoq-facelift-15-tsi-110-kw-dsg-style.php">Škoda Karoq Facelift 1.5 TSI 110 kW DSG Style</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 12.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>◼︎ FINANCE+ | Splátka od 7 588 Kč měsíčně včetně pojištění.
+Akontace pouze ve výši DPH, bez dokládání ekonomiky firmy.
+
+◼︎ Škoda Karoq Facelift 1.5 TSI 110 kW DSG | EA211
+Odpočet DPH možný | 453 719 Kč bez DPH
+06/2023 (Německo) | 84 931 km | Ben ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  549 000 Kč</span></b></div>
+<div class="inzeratylok">Ostrava<br>719 00</div>
+<div class="inzeratyview">743 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227198837');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227198837');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19146306','19157071','CEL%C3%81+NAB%C3%8DDKA+-+dalsiauto.cz');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227198837');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227195235/skoda-superb-3-14tsi-iv-style-dsg-acc-dcc-hybridtazne2022.php"><img src="https://www.bazos.cz/img/1t/235/227195235.jpg?t=1796136703" class="obrazek" alt="ŠKODA SUPERB 3 1,4TSi iV STYLE DSG ACC DCC HYBRID,TAŽNÉ,2022" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227195235/skoda-superb-3-14tsi-iv-style-dsg-acc-dcc-hybridtazne2022.php">ŠKODA SUPERB 3 1,4TSi iV STYLE DSG ACC DCC HYBRID,TAŽNÉ,2022</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 12.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>XXX POZOR NEJEDNÁ SE O DOVOZ ZE ZAHRANIČÍ!xxx- nehrozí riziko stočeného tachometru a právních vad jako u dovozu!
+
+Prodám i na splátky-ŠKODA SIUPERB 3 1.4TSi 160kw iV Dsg Koup.ČR,1.maj.,DPH,Servisní kniha
+
+Pro podnikatele a firmy odpočet DPH!!!
+ ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  499 900 Kč</span></b></div>
+<div class="inzeratylok">Olomouc<br>772 00</div>
+<div class="inzeratyview">813 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227195235');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227195235');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19000687','19141064','TOM%C3%81%C5%A0+KADULA-MOJE+NAB%C3%8DDKA+AUT');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227195235');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227198630/fabia-ii-12-tsi-77kw-elegance-2014-digklima-alu-stk.php"><img src="https://www.bazos.cz/img/1t/630/227198630.jpg?t=1796135701" class="obrazek" alt="Karoq 1,5TSi 110KW DSG Style + 2023 dig. klima NAVI TZ STK" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227198630/fabia-ii-12-tsi-77kw-elegance-2014-digklima-alu-stk.php">Karoq 1,5TSi 110KW DSG Style + 2023 dig. klima NAVI TZ STK</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 12.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Karoq 1,5 TSi 110KW DSG Style Plus – MOŽNÝ ODPOČET DPH - model 2023 - NAVIGACE - KAMERA -  ADAPTIVNÍ TEMPOMAT – DVOUZONOVÁ KLIMATIZACE - TZ
+Uvedení do provozu: 09/2022
+Najeto: 116 257km – GARANCE STAVU
+Barva:    černá metalíza
+Karoserie: SU ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  489 000 Kč</span></b></div>
+<div class="inzeratylok">Frýdek - Místek<br>738 01</div>
+<div class="inzeratyview">738 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227198630');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227198630');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19031416','19005573','autobazar+V%2BV');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227198630');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227191386/skoda-enyaq-iv-80x-195kw-sportline-tepelko-tazne-hud.php"><img src="https://www.bazos.cz/img/1t/386/227191386.jpg?t=1796122138" class="obrazek" alt="Škoda Enyaq iV 80x 195kW Sportline / Tepelko / Tažné / HUD" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227191386/skoda-enyaq-iv-80x-195kw-sportline-tepelko-tazne-hud.php">Škoda Enyaq iV 80x 195kW Sportline / Tepelko / Tažné / HUD</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 12.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Enyaq iV 80x 195kW Sportline / Tepelné čerpadlo / Tažné / Matrix / Head-up / Nabíječka 11 kW / ALU 20''
+
+- Najeto 100 497 km.
+- Jezdí od 10/2023.
+- VIN: TMBLE9NY3PF092651.
+- Cena: 797 000 Kč. DPH si odečtete.
+- Ověřeno autorizovaným servi ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  797 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 10<br>101 00</div>
+<div class="inzeratyview">790 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227191386');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227191386');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19055983','19002139','Autodraft');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227191386');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227183168/skoda-fabia-iii-combi-10-tsi-70kw-152020koupeno-v-cr.php"><img src="https://www.bazos.cz/img/1t/168/227183168.jpg?t=1796115690" class="obrazek" alt="Škoda Fabia III Combi 1.0 Tsi 70Kw 15/2020koupeno v čr" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227183168/skoda-fabia-iii-combi-10-tsi-70kw-152020koupeno-v-cr.php">Škoda Fabia III Combi 1.0 Tsi 70Kw 15/2020koupeno v čr</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 12.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodáme Škoda Fabia III Combi 1,0Tsi 70kw 
+-rok výroby 5/2020
+-TMBJP6NJ4LZ028629
+-najeto poctivých 57tkm
+-vozidlo bez investic
+-záruka
+-k vidění v Havířově autochodura s.r.o</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  159 000 Kč</span></b></div>
+<div class="inzeratylok">Karviná<br>736 01</div>
+<div class="inzeratyview">1220 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227183168');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227183168');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19303865','19046298','Fabia+III+combi');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227183168');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227162298/skoda-octavia-iv-20tdi-85kw-style-led-matrixkamera83tkm.php"><img src="https://www.bazos.cz/img/1t/298/227162298.jpg?t=1796065640" class="obrazek" alt="ŠKODA OCTAVIA IV 2,0TDi 85kW STYLE LED matrix,KAMERA,83tkm" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227162298/skoda-octavia-iv-20tdi-85kw-style-led-matrixkamera83tkm.php">ŠKODA OCTAVIA IV 2,0TDi 85kW STYLE LED matrix,KAMERA,83tkm</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>XXX POZOR NEJEDNÁ SE O DOVOZ ZE ZAHRANIČÍ!xxx- nehrozí riziko stočeného tachometru a právních vad jako u dovozu!
+
+Prodám i na splátky-ŠKODA OCTAVIA 4 combi 2,0TDI 85kW STYLE Koup.ČR,1.maj.,DPH,Servisní kniha
+
+Pro podnikatele a firmy odpočet DPH!! ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  389 900 Kč</span></b></div>
+<div class="inzeratylok">Olomouc<br>772 00</div>
+<div class="inzeratyview">917 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227162298');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227162298');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19000687','19141064','TOM%C3%81%C5%A0+KADULA-MOJE+NAB%C3%8DDKA+AUT');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227162298');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227158025/skoda-superb-iii-20tdi-110kw-7dsg-2022-tazne-virtual.php"><img src="https://www.bazos.cz/img/1t/025/227158025.jpg?t=1796058195" class="obrazek" alt="ŠKODA SUPERB III 2.0TDI 110kW 7DSG • 2022 • TAŽNÉ • VIRTUAL" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227158025/skoda-superb-iii-20tdi-110kw-7dsg-2022-tazne-virtual.php">ŠKODA SUPERB III 2.0TDI 110kW 7DSG • 2022 • TAŽNÉ • VIRTUAL</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Nabízíme k prodeji krásný Superb 3 Combi facelift ve výbavě Sportline s úsporným naftovým motorem o výkonu 110kW EVO a automatickou převodovkou 7° DSG.
+
+▶ PŘI NÁKUPU VOZU OD NÁS - 1 ROK PRODLOUŽENÉ ZÁRUKY ZDARMA PRO VÁS
+
+▶ Motorizace: 2.0 TDI 110 ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  479 990 Kč</span></b></div>
+<div class="inzeratylok">Kutná Hora<br>284 01</div>
+<div class="inzeratyview">1794 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227158025');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227158025');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19119036','19157549','DAL%C5%A0%C3%8D+N%C3%81MI+NAB%C3%8DZEN%C3%81+VOZIDLA%3A');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227158025');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227147143/skoda-enyaq-rs-iv-80-4x4-220kw-hud-canton-soh-93.php"><img src="https://www.bazos.cz/img/1t/143/227147143.jpg?t=1796056859" class="obrazek" alt="ŠKODA ENYAQ RS IV 80 4X4 220KW HUD CANTON /SOH 93%" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/227147143/skoda-enyaq-rs-iv-80-4x4-220kw-hud-canton-soh-93.php">ŠKODA ENYAQ RS IV 80 4X4 220KW HUD CANTON /SOH 93%</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Enyaq RS IV 80 220Kw HUD CANTON / SOH 93% 
+
+Servisní knížka, pravidelný servis pouze ve Škoda autorizovaném servisu, poslední prohlídka při
+
+Prohlídky řádně dodrženy co 2roky
+
+Velmi pěkný stav, odpovídá nižšímu nájezdu, rychlé dalníční km!! ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  839 990 Kč</span></b></div>
+<div class="inzeratylok">Praha - západ<br>253 03</div>
+<div class="inzeratyview">1242 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227147143');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227147143');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19203612','19059033','Carverzo+-+Dal%C5%A1%C3%AD+inzer%C3%A1ty+zde');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227147143');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+<div id="container_one" class="container"></div>
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227147407/skoda-kodiaq-fl-20-tdi-110kw-sportline-tazny-canton-98tkm.php"><img src="https://www.bazos.cz/img/1t/407/227147407.jpg?t=1796056523" class="obrazek" alt="ŠKODA KODIAQ FL 2.0 TDI 110KW SPORTLINE TAŽNÝ CANTON 98TKM" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227147407/skoda-kodiaq-fl-20-tdi-110kw-sportline-tazny-canton-98tkm.php">ŠKODA KODIAQ FL 2.0 TDI 110KW SPORTLINE TAŽNÝ CANTON 98TKM</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Kodiaq Facelift 2.0 TDI 110Kw DSG SPORTLINE CANTON / 98 000 Km
+
+Servisní knížka, pravidelný servis pouze ve Škoda autorizovaném servisu
+Výpis z digitálního servisního plánu v tištěné podobě k autu
+Pravidelné výměny oleje, poslední při
+
+Ve ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  669 990 Kč</span></b></div>
+<div class="inzeratylok">Praha - západ<br>253 03</div>
+<div class="inzeratyview">1328 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227147407');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227147407');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19203612','19059033','Carverzo+-+Dal%C5%A1%C3%AD+inzer%C3%A1ty+zde');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227147407');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227152186/skoda-octavia-12-tsi-81-kw-cr-1-maj.php"><img src="https://www.bazos.cz/img/1t/186/227152186.jpg?t=1796075810" class="obrazek" alt="Škoda Octavia 1.2 TSI 81 kW, ČR, 1. maj" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227152186/skoda-octavia-12-tsi-81-kw-cr-1-maj.php">Škoda Octavia 1.2 TSI 81 kW, ČR, 1. maj</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Škodu Octavia 1.2TSI (81 kW) se šestistupňovou převodovkou. Původ ČR, 1. majitel.Rok 4/2016, najeto 206 694 km. STK do 4/2028, dálniční známka do 13.6.2027
+
++ přidám letní pneumatiky (nyní jsou na autě zimní)
+
+Nově provedeno:
+nové přední  ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  159 000 Kč</span></b></div>
+<div class="inzeratylok">Ostrava<br>702 00</div>
+<div class="inzeratyview">1520 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227152186');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227152186');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19095914','19085645','Daniel');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227152186');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/226807455/octavia-iv-15-tsi-110kw-style-32023-87tkm-cr-1maj.php"><img src="https://www.bazos.cz/img/1t/455/226807455.jpg?t=1796058072" class="obrazek" alt="Octavia IV 1.5 TSi 110kw STYLE, 3/2023, 87tkm, ČR, 1.MAJ" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/226807455/octavia-iv-15-tsi-110kw-style-32023-87tkm-cr-1maj.php">Octavia IV 1.5 TSi 110kw STYLE, 3/2023, 87tkm, ČR, 1.MAJ</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Octavia 4 Sedan/Limuzína/Liftback 1.5 TSi 110kw 150 koní benzín ve výbavě STYLE s manuální 6st převodovkou 
+
+- vůz po celkové servisní prohlídce v autorizovaném servise Škoda dne 27.11. 2026 při 86 852 km s výměnou oleje a filtrů - 
+- nové k ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  429 000 Kč</span></b></div>
+<div class="inzeratylok">Ostrava<br>715 00</div>
+<div class="inzeratyview">1530 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','226807455');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','226807455');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19016943','19033740','Roman+%C4%8Capka');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','226807455');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227149437/skoda-enyaq-iv-80-eco-suite-head-up-kessy-pano-led-kamera.php"><img src="https://www.bazos.cz/img/1t/437/227149437.jpg?t=1796059610" class="obrazek" alt="ŠKODA ENYAQ iV 80 ECO SUITE HEAD-UP KESSY PANO LED KAMERA" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227149437/skoda-enyaq-iv-80-eco-suite-head-up-kessy-pano-led-kamera.php">ŠKODA ENYAQ iV 80 ECO SUITE HEAD-UP KESSY PANO LED KAMERA</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Nabízíme k prodeji elektromobil ŠKODA ENYAQ 80 v nejvyšší výbavě ecoSuite s baterii 82kwh (77kwh využitelných). Uveden do provozu 12/2021, vyroben pro Německo. Najeto 206.000km. Jeden majitel, pravidelný servis.
+
+SOH 89,2%
+
+
+Model: ŠKODA ENYAQ
+ ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  499 000 Kč</span></b></div>
+<div class="inzeratylok">Zlín<br>760 01</div>
+<div class="inzeratyview">1481 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227149437');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227149437');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19063247','19043438','Filgas+l+Auto');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227149437');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227143652/skoda-fabia-4-10tsi-70kw-koupcr1majitel2022dph.php"><img src="https://www.bazos.cz/img/1t/652/227143652.jpg?t=1796037374" class="obrazek" alt="ŠKODA FABIA 4 1.0TSi 70kW Koup.ČR,1.majitel,2022,DPH" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227143652/skoda-fabia-4-10tsi-70kw-koupcr1majitel2022dph.php">ŠKODA FABIA 4 1.0TSi 70kW Koup.ČR,1.majitel,2022,DPH</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>XXX POZOR NEJEDNÁ SE O DOVOZ ZE ZAHRANIČÍ!xxx- nehrozí riziko stočeného tachometru a právních vad jako u dovozu!
+
+Prodám i na splátky-ŠKODA FABIA 4 1.0TSi 70kW Koup.ČR,1.majitel,Servisní kniha
+
+Pro podnikatele a firmy odpočet DPH!!!
+
+xxx s možn ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  229 900 Kč</span></b></div>
+<div class="inzeratylok">Olomouc<br>772 00</div>
+<div class="inzeratyview">959 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227143652');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227143652');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19000687','19141064','TOM%C3%81%C5%A0+KADULA-MOJE+NAB%C3%8DDKA+AUT');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227143652');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227136980/skoda-kodiaq-20-tdi-140-kw-dsg-7-mist-style.php"><img src="https://www.bazos.cz/img/1t/980/227136980.jpg?t=1796029591" class="obrazek" alt="ŠKODA KODIAQ  2,0 TDi  140 Kw  DSG  7 míst STYLE " width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227136980/skoda-kodiaq-20-tdi-140-kw-dsg-7-mist-style.php">ŠKODA KODIAQ  2,0 TDi  140 Kw  DSG  7 míst STYLE </a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>ŠKODA KODIAQ 2,0TDi 140Kw DSG 7míst STYLE
+Vyrobeno: 2019
+Karoserie: SUV 5dv.
+Barva : tmavě šedá metaliza
+Obsah motoru 1 968cm
+Druh paliva: nafta
+Platnost STK: 06/2027
+Stav tachometru: 89 000km
+Výkon motoru: 140kw(190 PS)
+VIN: TMBLK7NS2K80783 ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  649 000 Kč</span></b></div>
+<div class="inzeratylok">Zlín<br>760 01</div>
+<div class="inzeratyview">631 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227136980');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227136980');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19114838','19005440','Jaroslav+B%C3%A9za');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227136980');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227007552/fabia-19-tdi-77kw.php"><img src="https://www.bazos.cz/img/1t/552/227007552.jpg?t=1796025098" class="obrazek" alt="FABIA 1.9 TDI 77KW" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227007552/fabia-19-tdi-77kw.php">FABIA 1.9 TDI 77KW</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám ŠKODA FÁBIA
+
+SERVISNÍ KNIHA 
+
+PO SERVISE OLEJ+FILTRY+KOMPLET ZADNÍ BRZDY
+
+Vozidlo prošlo předprodejní servisní a kontrolou.
+
+Kontrola provozních kapalin,
+Kontrola brzdového systému,
+Dále hloubkový čištěním interiéru a dezinfekci ozon ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  78 000 Kč</span></b></div>
+<div class="inzeratylok">Frýdek - Místek<br>739 01</div>
+<div class="inzeratyview">1180 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227007552');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227007552');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19017413','19034594','Dal%C5%A1%C3%AD+vozidla+na+prodej+ZDE');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227007552');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227131819/skoda-kodiaq-20tdi-110kw-manstyle.php"><img src="https://www.bazos.cz/img/1t/819/227131819.jpg?t=1796024438" class="obrazek" alt="ŠKODA KODIAQ  2,0TDi  110Kw  MAN.STYLE+ " width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227131819/skoda-kodiaq-20tdi-110kw-manstyle.php">ŠKODA KODIAQ  2,0TDi  110Kw  MAN.STYLE+ </a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Kodiaq 2.0 TDi 110Kw MAN. STYLE + 
+Vyrobeno: 2018
+Karosérie suv
+5 dv.
+Barva: černá
+Obsah motoru: 1 968 ccm
+Druh paliva: nafta
+Platnost STK do: 08/2028
+Stav tachometru: 237 000 km
+Výkon motoru: 110 kW (149 PS)
+VIN: TMBLJ7NS6J8082588
+C ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  362 879 Kč</span></b></div>
+<div class="inzeratylok">Zlín<br>760 01</div>
+<div class="inzeratyview">1054 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227131819');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227131819');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19114838','19005440','Jaroslav+B%C3%A9za');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227131819');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227031024/golf-5-plus-14-16vlpgnajeto-148tkmklimavyhrev-sedadel.php"><img src="https://www.bazos.cz/img/1t/024/227031024.jpg?t=1796232097" class="obrazek" alt="SUPERB II FACELIFT125KW,4X4,DSG,NAVI,XENON,PĚKNÝ STAV" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227031024/golf-5-plus-14-16vlpgnajeto-148tkmklimavyhrev-sedadel.php">SUPERB II FACELIFT125KW,4X4,DSG,NAVI,XENON,PĚKNÝ STAV</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 11.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>PRODÁM ŠKODA SUPERB II FACELIFT COMBI,,MOTOR 2.0TDI 125KW(COMMON-RAIL),,ROK VÝROBY 2014,,NAJETO 201xxxKM,,2xKLIČ NA D.O,,DVOUZONOVÁ DIGI KLIMATIZACE,,PŘEVODOVKA AUTOMATICKÁ DSG,,POHON 4X4,,NATAČECI BI-XENONY+PŘISVIT DO ZATÁČEK,,LED-DENNI SVÍCENÍ,,VYH ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  175 000 Kč</span></b></div>
+<div class="inzeratylok">Ostrava<br>708 00</div>
+<div class="inzeratyview">1207 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227031024');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227031024');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','0','19030683','%C5%A0koda');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227031024');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227117894/skoda-kodiaq-fl-20-tdi-110kw-tazny-webasto-7sedadel.php"><img src="https://www.bazos.cz/img/1t/894/227117894.jpg?t=1795989201" class="obrazek" alt="ŠKODA KODIAQ FL 2.0 TDI 110KW DSG TAŽNÝ WEBASTO 7SEDADEL" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227117894/skoda-kodiaq-fl-20-tdi-110kw-tazny-webasto-7sedadel.php">ŠKODA KODIAQ FL 2.0 TDI 110KW DSG TAŽNÝ WEBASTO 7SEDADEL</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Kodiaq Facelift 2.0 Tdi 110Kw DSG STYLE+ 7 SEDADEL ! M2024 / 100 000 Km
+
+Servisní knížka, pravidelný servis pouze ve Škoda autorizovaném servisu
+Výpis z digitálního servisního plánu v tištěné podobě k autu
+Pravidelné výměny oleje, poslední  ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  599 990 Kč</span></b></div>
+<div class="inzeratylok">Praha - západ<br>253 03</div>
+<div class="inzeratyview">1331 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227117894');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227117894');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19203612','19059033','Carverzo+-+Dal%C5%A1%C3%AD+inzer%C3%A1ty+zde');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227117894');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227117789/skoda-enyaq-iv-80-150kw-sportline-el-kufr-m2023-dph.php"><img src="https://www.bazos.cz/img/1t/789/227117789.jpg?t=1795989175" class="obrazek" alt="ŠKODA ENYAQ IV 80 150KW SPORTLINE EL KUFR M2023 DPH" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227117789/skoda-enyaq-iv-80-150kw-sportline-el-kufr-m2023-dph.php">ŠKODA ENYAQ IV 80 150KW SPORTLINE EL KUFR M2023 DPH</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Enyaq IV 80 150Kw SPORTLINE EL.KUFR M2023
+
+ODPOČET DPH !!
+Cena bez DPH - 570 240 Kč
+
+Servisní knížka, pravidelný servis pouze ve Škoda autorizovaném servisu, poslední prohlídka při
+
+Prohlídky řádně dodrženy co 2roky
+
+SOH 94,5% !!
+
+Velmi pěk ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  689 990 Kč</span></b></div>
+<div class="inzeratylok">Praha - západ<br>253 03</div>
+<div class="inzeratyview">1138 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227117789');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227117789');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19203612','19059033','Carverzo+-+Dal%C5%A1%C3%AD+inzer%C3%A1ty+zde');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227117789');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227117918/skoda-octavia-4-combi-rs-20tsi180kwdsgwebastokuze2023.php"><img src="https://www.bazos.cz/img/1t/918/227117918.jpg?t=1795989065" class="obrazek" alt="Škoda Octavia 4 combi RS 2.0TSi,180kW,DSG,Webasto,kůže,2023" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227117918/skoda-octavia-4-combi-rs-20tsi180kwdsgwebastokuze2023.php">Škoda Octavia 4 combi RS 2.0TSi,180kW,DSG,Webasto,kůže,2023</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Škoda Octavia 4 combi RS 2.0 TSi (benzín) o výkonu 180 kW, ve výbavě RS Challenge, v kombinaci se 7 stupňovou automatickou převodovkou DSG, Full LED Matrixovými světlomety, vyhřívaným volantem, virtuálním kokpitem, adaptivním tempomatem, masáž ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  625 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>193 00</div>
+<div class="inzeratyview">949 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227117918');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227117918');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19126920','19020821','NeoxCars+-+Jakubal');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227117918');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227117720/skoda-superb-iii-combi-20-tdi147kwdsg4x4sportlinewebas.php"><img src="https://www.bazos.cz/img/1t/720/227117720.jpg?t=1795989023" class="obrazek" alt="Škoda Superb III combi 2.0 TDi,147kW,DSG,4x4,Sportline,Webas" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227117720/skoda-superb-iii-combi-20-tdi147kwdsg4x4sportlinewebas.php">Škoda Superb III combi 2.0 TDi,147kW,DSG,4x4,Sportline,Webas</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Škoda Superb III combi 2.0 TDi (nafta) o výkonu 147 kW, DSG, 4x4, ve výbavě Sportline, v kombinaci se 7 stupňovou automatickou převodovkou DSG, Full LED Matrixovými automatickými světlomety, adaptivním tempomatem, nezávislým topením Webasto, v ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  710 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>193 00</div>
+<div class="inzeratyview">763 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227117720');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227117720');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19126920','19020821','NeoxCars+-+Jakubal');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227117720');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227117456/skoda-octavia-iii-combi-rs-20tdi135kwdsgbi-xenonacc.php"><img src="https://www.bazos.cz/img/1t/456/227117456.jpg?t=1795988969" class="obrazek" alt="Škoda Octavia III combi RS 2.0TDi,135kW,DSG,Bi-Xenon,ACC" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227117456/skoda-octavia-iii-combi-rs-20tdi135kwdsgbi-xenonacc.php">Škoda Octavia III combi RS 2.0TDi,135kW,DSG,Bi-Xenon,ACC</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Škoda Octavia III combi RS 2.0 TDi (nafta) o výkonu 135 kW, ve výbavě RS, v kombinaci s 6 stupňovou automatickou převodovkou DSG, aut. Bi-Xenonovými světlomety,vyhřívaným čelním oknem, automatickým přídavným topením Webasto a velkou navigací. ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  269 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>193 00</div>
+<div class="inzeratyview">1112 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227117456');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227117456');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19126920','19020821','NeoxCars+-+Jakubal');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227117456');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227116068/skoda-kodiaq-20tsi140kwdsg4x4tour1maj2022dph77tkm.php"><img src="https://www.bazos.cz/img/1t/068/227116068.jpg?t=1795988928" class="obrazek" alt="Škoda Kodiaq 2.0TSi,140kW,DSG,4x4,Tour,1.maj,2022,DPH,77TKM" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227116068/skoda-kodiaq-20tsi140kwdsg4x4tour1maj2022dph77tkm.php">Škoda Kodiaq 2.0TSi,140kW,DSG,4x4,Tour,1.maj,2022,DPH,77TKM</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Škoda Kodiaq 2.0 TSi, 4x4 (benzín) o výkonu 140 kW, ve výbavě Tour, v kombinaci se 7 stupňovou automatickou převodovkou DSG, pohonem 4x4, Full LED Matrixovými automatickými světlomety, adaptivním tempomatem, vyhřívaným volantem, vyhřívanými se ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  715 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>193 00</div>
+<div class="inzeratyview">567 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227116068');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227116068');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19126920','19020821','NeoxCars+-+Jakubal');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227116068');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227115734/skoda-superb-iii-combi-20tdi140kwdsg4x4scoutledtazne.php"><img src="https://www.bazos.cz/img/1t/734/227115734.jpg?t=1795988890" class="obrazek" alt="Škoda Superb III combi 2.0TDi,140kW,DSG,4x4,Scout,LED,tažné" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227115734/skoda-superb-iii-combi-20tdi140kwdsg4x4scoutledtazne.php">Škoda Superb III combi 2.0TDi,140kW,DSG,4x4,Scout,LED,tažné</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Škoda Superb III combi 2.0 TDi (nafta) o výkonu 140 kW, DSG, 4x4, ve výbavě Scout, v kombinaci se 7 stupňovou automatickou převodovkou DSG, Full LED Matrixovými automatickými světlomety, adaptivním tempomatem, automatickým přídavným topením We ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  665 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>193 00</div>
+<div class="inzeratyview">777 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227115734');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227115734');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19126920','19020821','NeoxCars+-+Jakubal');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227115734');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227115396/skoda-octavia-iii-combi-16-tdi81-kwdsgsportpaketxenony.php"><img src="https://www.bazos.cz/img/1t/396/227115396.jpg?t=1795988851" class="obrazek" alt="Škoda Octavia III combi 1.6 TDi,81 kW,DSG,Sportpaket,Xenony" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227115396/skoda-octavia-iii-combi-16-tdi81-kwdsgsportpaketxenony.php">Škoda Octavia III combi 1.6 TDi,81 kW,DSG,Sportpaket,Xenony</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Škoda Octavia III combi 1.6 TDi (nafta) o výkonu 81 kW, DSG, ve výbavě Sportpaket, v kombinaci s 6 stupňovou automatickou převodovkou DSG, Bi-Xenonovými automatickými světlomety, tempomatem, vyhřívaným čelním oknem, sportovními sedadly, automa ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  210 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>193 00</div>
+<div class="inzeratyview">837 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227115396');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227115396');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19126920','19020821','NeoxCars+-+Jakubal');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227115396');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227115007/skoda-superb-iii-sedan-20-tsi162kwdsgsportlinetazneacc.php"><img src="https://www.bazos.cz/img/1t/007/227115007.jpg?t=1795988665" class="obrazek" alt="Škoda Superb III sedan 2.0 TSi,162kW,DSG,Sportline,tažné,ACC" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227115007/skoda-superb-iii-sedan-20-tsi162kwdsgsportlinetazneacc.php">Škoda Superb III sedan 2.0 TSi,162kW,DSG,Sportline,tažné,ACC</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Škoda Superb III sedan 2.0 TSi (benzín) o výkonu 162kW, ve výbavě Sportline, v kombinaci s 6 stupňovou automatickou převodovkou DSG, Bi-Xenonovými automatickými světlomety, adaptivním tempomatem, vyhřívanými sedadly, el. tažným zařízením, pano ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  489 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>193 00</div>
+<div class="inzeratyview">947 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227115007');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227115007');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19126920','19020821','NeoxCars+-+Jakubal');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227115007');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/227116434/skoda-octavia-combi-sportline-15tsi-110kw202365tkmcrdph.php"><img src="https://www.bazos.cz/img/1t/434/227116434.jpg?t=1796043048" class="obrazek" alt="Škoda Octavia Sportline Combi 1.5TSI 110kW,2023,65tkm,ČR,DPH" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/227116434/skoda-octavia-combi-sportline-15tsi-110kw202365tkmcrdph.php">Škoda Octavia Sportline Combi 1.5TSI 110kW,2023,65tkm,ČR,DPH</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>•původ vozu ČR
+•datum 1.registrace 11.9.2023
+•najeto 65500 km
+•vůz po 1.majiteli s možností odpočtu DPH
+•pravidelný autorizovaný servis
+•platná garance mobility 
+•nehavarováno, nelakováno a bez škodní události
+•STK do 11.9.2027
+•výbava Sportl ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  495 000 Kč</span></b></div>
+<div class="inzeratylok">Ostrava<br>702 00</div>
+<div class="inzeratyview">1116 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227116434');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227116434');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19032278','19032033','%C5%A0koda+Octavia+4+Sportline+kombi+1.5+TSI+110kW');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227116434');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/226898476/skoda-octavia-12-tsi-benzin-6-rychlosti-puvod-cr.php"><img src="https://www.bazos.cz/img/1t/476/226898476.jpg?t=1795983311" class="obrazek" alt="ŠKODA OCTAVIA 1.2 TSi BENZÍN 6 RYCHLOSTÍ PUVOD ČR" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/226898476/skoda-octavia-12-tsi-benzin-6-rychlosti-puvod-cr.php">ŠKODA OCTAVIA 1.2 TSi BENZÍN 6 RYCHLOSTÍ PUVOD ČR</a></h2><span class=velikost10> - <span title="TOP 21x Platí do 10.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>ŠKODA OCTAVIA 1.2 TSi BENZÍN 6 RYCHLOSTÍ PUVOD ČR
+
+Informace o autě a rezervace na tel. 777 806 905 ; - Vozidlo bylo koupeno v ČR - Nejedná se o dovozový vůz - Vozidlo nemá stočené kilometry. - Prověřeno servisní knihou a certifikátem Cebia - Pět h ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  184 800 Kč</span></b></div>
+<div class="inzeratylok">Bruntál<br>792 01</div>
+<div class="inzeratyview">1059 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','226898476');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','226898476');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19000209','19009550','AUTAnaSPLATKY');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','226898476');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+<div id="container_two" class="container"></div>
+<script type="text/javascript" charset="utf-8">
+var pageOptions = {
+  'pubId': 'pub-3645948300403337',
+  'query' : "Škoda",
+  "channel": "9153444560",  'linkTarget' : '_blank',
+  'personalizedAds' : false,
+  'adsafe': 'medium',
+  'ivt': false,
+'styleId' : '6171314811',  'hl': 'cs'
+};
+
+var adblock1 = {
+  'container': 'container_one',
+  'width': 'auto',
+  'maxTop' : 2
+};
+
+var adblock2 = {
+  'container': 'container_two',
+  'width': 'auto',
+  'number' : 2
+};
+
+_googCsa('ads', pageOptions, adblock1, adblock2);</script>
+
+<br><div class="strankovani">Stránka: <b><span class=cisla>1</span></b> <a href="/skoda/40/">2</a> <a href="/skoda/80/">3</a> <a href="/skoda/120/">4</a> <a href="/skoda/160/">5</a> <a href="/skoda/200/">6</a> <a href="/skoda/240/">7</a> <a href="/skoda/280/">8</a> <a href="/skoda/40/"><b>Další</b></a></div><br><br><br>
+
+
+</div></div><br>
+
+&copy;2026 Bazoš -  <b>Inzerce, Bazar Škoda</b><br>
+<a href="https://www.bazos.cz/napoveda.php">Nápověda</a>, <a href="https://www.bazos.cz/dotazy.php">Dotazy</a>, <a href="https://www.bazos.cz/hodnoceni.php">Hodnocení</a>, <a href="https://www.bazos.cz/kontakt.php">Kontakt</a>, <a href="https://www.bazos.cz/reklama.php">Reklama</a>, <a href="https://www.bazos.cz/podminky.php">Podmínky</a>, <a href="https://www.bazos.cz/ochrana-udaju.php">Ochrana údajů</a>, <a href="https://www.bazos.cz/rss.php?rub=au&cat=93">RSS</a>, <form name="formvkm" id="formvkm" method="post" style="display: inline;"><input type="hidden" name="vkm" value="m"><input type="submit" class="vkm" value="Mobilní verze"></form><br>
+
+Inzeráty Auto celkem: <b>437231</b>, za 24 hodin: <b>23023</b><br><br>
+<a href="https://www.bazos.cz/mapa-kategorie.php">Mapa kategorií</a>, <a href="https://auto.bazos.cz/mapa-search.php">Nejvyhledávanější výrazy</a>
+<br>
+Země: <a href="https://auto.bazos.cz">Česká republika</a>, <a href="https://auto.bazos.sk">Slovensko</a>, <a href="https://auto.bazos.pl">Polsko</a>, <a href="https://auto.bazos.at">Rakousko</a>
+<br>
+<br>
+</div>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NZW1QTHKBB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-NZW1QTHKBB');
+</script>
+
+</body>
+</html>

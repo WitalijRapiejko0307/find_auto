@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<title>Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - Blansko | Bazoš.cz</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="description" content="Inzerát č. 226928065: Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH, Cena: 249 999 Kč, Lokalita: Blansko. Popis: Vozidlo je po prvním."><meta property="og:image" content="https://www.bazos.cz/img/1/065/226928065.jpg?t=1796231365"><meta property="og:title" content="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - Blansko">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bazos.cz">
+<meta property="og:description" content="Inzerát č. 226928065: Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH, Cena: 249 999 Kč, Lokalita: Blansko. Popis: Vozidlo je po prvním.">
+<link rel="canonical" href="https://auto.bazos.cz/inzerat/226928065/skoda-fabia-4-10tsi-ambition-70kw-cz-1maj-2022.php"><meta property="fb:admins" content="1055875657">
+<meta name="ROBOTS" content="max-image-preview:large">
+<link rel="preload" as="image" href="https://www.bazos.cz/img/1/065/226928065.jpg?t=1796231365"><link rel="stylesheet" href="https://www.bazos.cz/bazos71s.css" type="text/css"><link rel="preload" as="image" href="https://www.bazos.cz/obrazky/bazos.svg">
+<link rel="stylesheet" href="https://www.bazos.cz/bazosprint.css" type="text/css" media="print">
+<link rel="icon" href="https://www.bazos.cz/favicon.svg" type="image/svg+xml">
+<link rel="icon" HREF="https://www.bazos.cz/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="https://www.bazos.cz/apple-touch-icon.png">
+<script async src="https://fundingchoicesmessages.google.com/i/pub-3645948300403337?ers=1"></script><script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script>
+var xhr = new XMLHttpRequest();
+var naseptavac_value = '';
+function naseptavac(value) {
+  if (value=='')  {
+  	naseptavac_value = '';
+  	document.getElementById('vysledek').innerHTML='';
+  	}
+else {
+	if (naseptavac_value == value) {
+		return false;
+	}
+	naseptavac_value = value;
+	setTimeout(function () {
+		if (naseptavac_value != value) {
+			return false;
+		}
+		xhr.onreadystatechange = function() {
+ 		 if (this.readyState == 4 && naseptavac_value == value){
+				document.getElementById('vysledek').innerHTML = this.responseText;
+			}
+ 		 };
+		xhr.open("POST", '/suggest.php');
+		xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhr.send('rubnas=AU&catnas=93&qnas='+encodeURIComponent(naseptavac_value));
+	}, 250);
+}
+}
+
+var naseptavacpsc_value = '';
+function naseptavacpsc(value) {
+  if (value=='')  {
+  	naseptavacpsc_value = '';
+  	document.getElementById('vysledekpsc').innerHTML='<table cellpadding=\"3\" cellspacing=\"0\" class=\"tablenaspsc\"><tr><td class=\"act\" onclick=\"getLocation();\"><b>Inzeráty v okolí</b></td></tr></table>';
+  	}
+else {
+	if (naseptavacpsc_value == value) {
+		return false;
+	}
+	naseptavacpsc_value = value;
+	setTimeout(function () {
+		if (naseptavacpsc_value != value) {
+			return false;
+		}
+		xhr.onreadystatechange = function() {
+ 		 if (this.readyState == 4 && naseptavacpsc_value == value){
+				document.getElementById('vysledekpsc').innerHTML = this.responseText;
+			}
+ 		 };
+		xhr.open("POST", '/suggestpsc.php');
+		xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhr.send('qnaspsc='+encodeURIComponent(naseptavacpsc_value));
+	}, 250);
+}
+}
+
+function getLocation() {
+if (navigator.geolocation) {navigator.geolocation.getCurrentPosition(showPosition);}
+else {document.getElementById('hlokalita').value = '';}
+}
+function showPosition(position) {
+		xhr.onreadystatechange = function() {
+ 		 if (this.readyState == 4){
+				document.getElementById('hlokalita').value = this.responseText;
+				document.forms['formt'].submit();
+			}
+ 		 };
+		xhr.open("POST", '/zip.php');
+		xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhr.send('latitude='+encodeURIComponent(position.coords.latitude)+'&longitude='+encodeURIComponent(position.coords.longitude));
+}
+
+function favouriteadd(value,params,obradresa) {
+xhr.onreadystatechange = function() {
+  if (this.readyState == 4 && this.status == 200){
+				document.getElementById('favour').innerHTML = this.responseText;
+				document.getElementById('obrfavour').src = obradresa;
+			}
+  };
+xhr.open("POST", value);
+xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+xhr.send(params);
+}
+
+function odeslatrequest(value,params,overvalue) {
+xhr.onreadystatechange = function() {
+  if (this.readyState == 4){
+				document.getElementById(overvalue).innerHTML = this.responseText;
+			}
+  };
+xhr.open("POST", value);
+xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+xhr.send(params);
+}
+function odeslatakci(postaction,value1,value2,value3) {
+document.getElementById('postaction').value = postaction;
+document.getElementById("postv1").value = value1;
+document.getElementById("postv2").value = value2;
+document.getElementById("postv3").value = value3;
+document.formaction.submit();
+}
+</script>
+<script src="https://www.bazos.cz/flickity2.js"></script></head>
+
+<body>
+
+
+<div class="sirka">
+<div class="listalogor">
+<div class="listalogol"><a href="https://www.bazos.cz/" title="Bazos.cz - Inzerce, bazar"><img src="https://www.bazos.cz/obrazky/bazos.svg" width="199" height="34" alt="Bazos.cz - Inzerce, inzeráty"></a></div>
+<div class="listalogom"><b>... bazar pro každého</b></div>
+<div class="listalogop"><a href="https://www.bazos.cz/oblibene.php"><b>Oblíbené inzeráty</b></a> <a href="https://www.bazos.cz/moje-inzeraty.php"><b>Moje inzeráty</b></a> <a href="https://www.bazos.cz/pridat-inzerat.php#AU"><b><span class=pridati>Přidat inzerát</span></b></a></div>
+</div>
+<form name="formt" id="formt" method=get action=/>
+<div class="listah">
+<div class="rubriky">
+<b>
+Co: <span class=vysokoli><span id="vysledek"></span><input type="search" onkeyup="naseptavac(this.value);" id=hledat name=hledat size="17" maxlength="256" value="" autocomplete="off" title="Co? Vyhledávaný výraz"></span>
+
+<select name="rubriky" onchange='this.form.submit();' title="Vyber rubriku">
+<option value="www">Všechny rubriky</option>
+<option value="auto" selected>Auto</option><option value="deti">Děti</option><option value="dum">Dům a zahrada</option><option value="elektro">Elektro</option><option value="foto">Foto</option><option value="hudba">Hudba</option><option value="knihy">Knihy</option><option value="mobil">Mobily</option><option value="motorky">Motorky</option><option value="nabytek">Nábytek</option><option value="obleceni">Oblečení</option><option value="pc">PC</option><option value="prace">Práce</option><option value="reality">Reality</option><option value="sluzby">Služby</option><option value="sport">Sport</option><option value="stroje">Stroje</option><option value="vstupenky">Vstupenky</option><option value="zvirata">Zvířata</option><option value="ostatni">Ostatní</option></select>
+
+Lokalita: <span class=vysokolipsc><span id="vysledekpsc"></span><input type="search" name="hlokalita" id="hlokalita" onkeyup="naseptavacpsc(this.value);" onclick="naseptavacpsc(this.value);" value="" size="4" maxlength="25" autocomplete="off" title="Kde? PSČ (místo)" style="-webkit-appearance: none;"></span>
+Okolí: <input name="humkreis" title="Okolí v km" value="25" size="3" style="width: 25px;"> km
+Cena od: <input name=cenaod title="Cena od Kč" maxlength="12" size="5" value=""> - do: <input name=cenado title="Cena do Kč" maxlength="12" size="5" value=""> Kč <input type="submit" name="Submit" value="Hledat">
+<input type="hidden" name="order" id="order"><input type="hidden" name="crp" id="crp"><input type="hidden" id="kitx" name="kitx" value="ano"></b>
+</div>
+</div>
+</form>
+<div class="drobky"><a href="https://www.bazos.cz/" title="Inzerce Bazoš">Hlavní stránka</a>  > <a href="https://auto.bazos.cz/">Auto</a> > <a href="https://auto.bazos.cz/skoda/">Škoda</a> > <b>Inzerát č. 226928065</b></div>
+<br>
+
+
+<div class="flexmain"><div class="menuleft"><div class="nadpismenu">Osobní auta</div>
+<div class="barvalmenu">
+<div class="barvaleva">
+<a href="/alfa/" >Alfa Romeo</a>
+<a href="/audi/" >Audi</a>
+<a href="/bmw/" >BMW</a>
+<a href="/citroen/" >Citroën</a>
+<a href="/dacia/" >Dacia</a>
+<a href="/fiat/" >Fiat</a>
+<a href="/ford/" >Ford</a>
+<a href="/honda/" >Honda</a>
+<a href="/hyundai/" >Hyundai</a>
+<a href="/chevrolet/" >Chevrolet</a>
+<a href="/kia/" >Kia</a>
+<a href="/mazda/" >Mazda</a>
+<a href="/mercedes/" >Mercedes-Benz</a>
+<a href="/mitsubishi/" >Mitsubishi</a>
+<a href="/nissan/" >Nissan</a>
+<a href="/opel/" >Opel</a>
+<a href="/peugeot/" >Peugeot</a>
+<a href="/renault/" >Renault</a>
+<a href="/seat/" >Seat</a>
+<a href="/suzuki/" >Suzuki</a>
+<a href="/skoda/"  id=zvyraznenikat>Škoda</a>
+<a href="/toyota/" >Toyota</a>
+<a href="/volkswagen/" >Volkswagen</a>
+<a href="/volvo/" >Volvo</a>
+<a href="/ostatni/" >Ostatní značky</a>
+<br>
+<a href="https://elektro.bazos.cz/autoradia/">Autorádia</a>
+<a href="https://pc.bazos.cz/gps/">GPS navigace</a>
+<a href="/havarovana/" >Havarovaná auta</a>
+<a href="/nahradnidily/" >Náhradní díly</a>
+<a href="/pneumatiky/" >Pneumatiky, kola</a>
+<a href="/prislusenstvi/" >Příslušenství</a>
+<a href="/tuning/" >Tuning</a>
+<a href="/veterani/" >Veteráni</a>
+</div></div>
+
+<br>
+<div class="nadpismenu">Užitková vozidla</div>
+<div class="barvalmenu">
+<div class="barvaleva">
+<a href="/autobusy/" >Autobusy</a>
+<a href="/dodavka/" >Dodávky</a>
+<a href="/mikrobus/" >Mikrobusy</a>
+<a href="/karavany/" >Karavany, obytná auta</a>
+<a href="/nakladni/" >Nákladní auta</a>
+<a href="/pickup/" >Pick-up</a>
+<a href="/voziky/" >Vozíky, přívěsy</a>
+<a href="https://stroje.bazos.cz/">Stroje</a>
+<a href="/ostatniuzitkova/" >Ostatní</a>
+<br>
+<a href="/havarovanauzitkova/" >Havarovaná</a>
+<a href="/nahradnidilyuzitkova/" >Náhradní díly</a>
+</div>
+</div>
+<br>
+
+<div class="nadpismenu">Moto</div>
+<div class="barvalmenu">
+<div class="barvaleva">
+<a href="https://motorky.bazos.cz/">Motorky, Skútry</a>
+</div></div>
+
+<br><div class="mobilskryt" style="text-align: center;">
+<a style="font-size: 13px;text-decoration: none;color:#000000;" href="https://www.jasminka.cz/kniha/jiri-janca-josef-a-zentrich-herbar-lecivych-rostlin-komplet-1-7dil.html" target="_blank" rel=”nofollow”><b>Knihkupectví Jasmínka</b><br>
+<span style="font-size: 13px;text-decoration: none;color:#ff6600;">
+<span style="color:#000000;">Jiří Janča, Josef A. Zentrich:</span> Herbář léčivých rostlin - komplet 1.-7.díl<br><img src="https://www.jasminka.cz/images/v/herbarcv.jpg" width="100" alt="Knihkupectví Jasmínka" title="Knihkupectví Jasmínka" style="border: 1px solid Black;margin: 4px;">
+<br>
+<img src="https://www.bazos.cz/kosik.svg" alt="Jasminka" height="22" style="border: 0px;"> koupit</span></a></div>
+
+</div><div class="maincontent">
+
+
+<div class="listainzerat inzeratyflex">
+<div class="inzeratydetnadpis"><H1 class=nadpisdetail>Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH</H1><span class=velikost10> - <span title="TOP 21x Platí do 13.1. 2027" class="ztop">TOP</span> - [2.12. 2026]</span></div>
+<div class="inzeratydetdel"><span onclick="odeslatakci('edit','226928065','auto');return false;" class="paction">Smazat/ Upravit/ Topovat</span></div>
+</div><br><div class="fliobal"><div class="carousel"><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/1/065/226928065.jpg?t=1796231365" src="https://www.bazos.cz/img/1/065/226928065.jpg?t=1796231365" width="800" height="600" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/2/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 2"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/3/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 3"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/4/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 4"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/5/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 5"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/6/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 6"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/7/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 7"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/8/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 8"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/9/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 9"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/10/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 10"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/11/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 11"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/12/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 12"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/13/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 13"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/14/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 14"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/15/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 15"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/16/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 16"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/17/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 17"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/18/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 18"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/19/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 19"></div><div class="carousel-cell"><img class="carousel-cell-image" data-flickity-lazyload="https://www.bazos.cz/img/20/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 20"></div></div><div class="flinavigace" id="nahledy1"><img onmouseover="flkty.select(0, false, true );" src="https://www.bazos.cz/img/1t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 1" class="obrazekflithumb"><br><img onmouseover="flkty.select(1, false, true );" src="https://www.bazos.cz/img/2t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 2" class="obrazekflithumb"><br><img onmouseover="flkty.select(2, false, true );" src="https://www.bazos.cz/img/3t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 3" class="obrazekflithumb"><br><img onmouseover="flkty.select(3, false, true );" src="https://www.bazos.cz/img/4t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 4" class="obrazekflithumb"><br><img onmouseover="flkty.select(4, false, true );" src="https://www.bazos.cz/img/5t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 5" class="obrazekflithumb"><br><div style="margin-left:5px;"><img src="https://www.bazos.cz/obrazky/next.svg" alt="Další" height="20" onclick="nahledy()"></div></div><div class="flinavigace" id="nahledy3" style="display: none;"><img onmouseover="flkty.select(10, false, true );" src="https://www.bazos.cz/img/11t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 11" class="obrazekflithumb"><br><img onmouseover="flkty.select(11, false, true );" src="https://www.bazos.cz/img/12t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 12" class="obrazekflithumb"><br><img onmouseover="flkty.select(12, false, true );" src="https://www.bazos.cz/img/13t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 13" class="obrazekflithumb"><br><img onmouseover="flkty.select(13, false, true );" src="https://www.bazos.cz/img/14t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 14" class="obrazekflithumb"><br><img onmouseover="flkty.select(14, false, true );" src="https://www.bazos.cz/img/15t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 15" class="obrazekflithumb"><br><div style="margin-left:5px;"><img src="https://www.bazos.cz/obrazky/next.svg" alt="Další" height="20" onclick="nahledy()"></div></div><div class="flinavigace" id="nahledy2"><img onmouseover="flkty.select(5, false, true );" src="https://www.bazos.cz/img/6t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 6" class="obrazekflithumb"><br><img onmouseover="flkty.select(6, false, true );" src="https://www.bazos.cz/img/7t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 7" class="obrazekflithumb"><br><img onmouseover="flkty.select(7, false, true );" src="https://www.bazos.cz/img/8t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 8" class="obrazekflithumb"><br><img onmouseover="flkty.select(8, false, true );" src="https://www.bazos.cz/img/9t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 9" class="obrazekflithumb"><br><img onmouseover="flkty.select(9, false, true );" src="https://www.bazos.cz/img/10t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 10" class="obrazekflithumb"><br></div><div class="flinavigace" id="nahledy4" style="display: none;"><img onmouseover="flkty.select(15, false, true );" src="https://www.bazos.cz/img/16t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 16" class="obrazekflithumb"><br><img onmouseover="flkty.select(16, false, true );" src="https://www.bazos.cz/img/17t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 17" class="obrazekflithumb"><br><img onmouseover="flkty.select(17, false, true );" src="https://www.bazos.cz/img/18t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 18" class="obrazekflithumb"><br><img onmouseover="flkty.select(18, false, true );" src="https://www.bazos.cz/img/19t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 19" class="obrazekflithumb"><br><img onmouseover="flkty.select(19, false, true );" src="https://www.bazos.cz/img/20t/065/226928065.jpg?t=1796231365" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2023, DPH - 20" class="obrazekflithumb"><br></div></div><script>var flkty = new Flickity( '.carousel', {fullscreen: true,lazyLoad: 1,wrapAround: true,adaptiveHeight: true});</script>
+<div class=popisdetail>Vozidlo je po prvním majiteli s pravidelným servisem. Připravené na zimu, obuté na nových zimních pneumatikách! <br>
+Jasný původ - koupené nové v CZ, CEBIA k dispozici!<br>
+K vozu všechny klíče včetně veškeré palubní literatury<br>
+Záruka na původ a počet najetých kilometrů<br>
+První registrace: 1/2023<br>
+Výkon: 70KW<br>
+První majitel<br>
+Koupeno v CZ<br>
+Najeto: 141000 km<br>
+STK: 1/2027<br>
+Palivo: benzin<br>
+<br>
+Veškerou administrativu týkající se převodu vozu na nového majitele zajistím, nemusíte se o nic starat stačí jenom sednout a odjet<br>
+<br>
+Možnost dovozu vozu až k Vám domů<br>
+<br>
+Vozidlo je možné vidět kdykoliv po tel. domluvě včetně víkendu a svátků<br>
+<br>
+V PŘÍPADĚ ZÁJMU VOLEJTE: 737 585 744<br>
+<br>
+ODPOČET DPH:<br>
+- 206 611,- Kč bez DPH<br>
+- 249 999,- Kč s DPH<br>
+<br>
+VÝBAVA Ambition:<br>
+- dvě sady pneumatik<br>
+- airbagy<br>
+- asistent brzdový<br>
+- audiosystém<br>
+- multifunkční volant<br>
+- vyhřívané sedačky<br>
+- elektronická příč. uzávěrka diferenciálu (XDS)<br>
+- elektron. stabiliz. systém (ESP)<br>
+- imobilizér<br>
+- klimatizace<br>
+- kontr. systém tlaku v pneu<br>
+- Maxi-DOT Display<br>
+- centrální zamykání s DO<br>
+- detekce únavy<br>
+- výstražný systém s funkcí nouzové brzdy City (aktivní radar s funkcí Front Assistent)<br>
+- progresivní posilovač řízení<br>
+- prosklení tónované<br>
+- protiblok. brzd. systém (ABS)<br>
+- protiskluzová regulace (ASR)<br>
+- tempomat (ACC)<br>
+- regulátor vlečného momentu motoru (MSR)<br>
+- rekuperace brzdová<br>
+- rádiový příjem digitální (DAB+)<br>
+- Euro 6d<br>
+- servořízení<br>
+- nastavitelný volant<br>
+- nastavitelné sedadlo řidiče<br>
+- SmartLink (Apple CarPlay a Android Auto)<br>
+- speciální lakování bílá Candy<br>
+- el. okna<br>
+- start/stop systém<br>
+- světelný asistent (Coming Home, Leaving Home)<br>
+- světlo denní potkáv. LED<br>
+- mlhovky<br>
+- Isofix<br>
+- ukazatel teploty vněj.<br>
+- USB rozhraní vpředu (dvojitý, typ C)<br>
+- kožený volant<br>
+- el. zrcátka vyhřívaná<br>
+<br>
+Údaje obsažené v této kartě mají informativní charakter. Tato indikativní nabídka není nabídkou ve smyslu § 1731 nebo § 1732 občanského zákoníku, ani se nejedná o veřejný příslib dle § 1733 občanského zákoníku. Z této indikativní nabídky nevzniká nárok na uzavření smlouvy.</div><br>
+<table width="100%" cellpadding="5" cellspacing="0">
+<tr><td width="35%" valign=top class=listadvlevo>
+<table width="*" cellpadding="0" cellspacing="1">
+<tr><td height="22px" width="25%">Jméno:<br><br></td><td colspan=2><b><span onclick="odeslatakci('rating','19006859','19051331','Profi-car.cz');return false;" class="paction">Profi-car.cz</span></b><br><br></td></tr>
+<tr id="overlaytel"><td height="22px" width="25%">Telefon:<br><br></td><td colspan=2><span class=teldetail onclick="odeslatrequest('/ad-phone.php','idi=226928065&idphone=19051331','overlaytel');"><span style="white-space: nowrap;">737... zobraz číslo</span></span><br><br></td></tr>
+<tr><td height="22px" width="25%">Lokalita:</td><td width="9%"><img src="https://www.bazos.cz/obrazky/map.svg" alt="Mapa" height="17"></td><td><a href="https://www.google.com/maps/place/49.487754,16.671410/@49.487754,16.671410,12z/data=!4m2!3m1!1s0x0:0x0" title="Přibližná lokalita" rel="nofollow">680 01</a> <a href="https://auto.bazos.cz/inzeraty/boskovice/68001/">Blansko</a></td></tr>
+<tr><td height="22px" width="25%"><br>Vidělo:</td><td colspan=2><br>496 lidí</td></tr>
+<tr><td height="22px" width="25%"><br>Cena:</td><td colspan=2><br><b><span translate="no">  249 999 Kč</span></b></td></tr>
+</table>
+</td>
+
+<td width="*" valign=top class=listadvpravo>
+
+<table cellpadding="0" cellspacing="1">
+<tr><td height="22px"><img src="https://www.bazos.cz/obrazky/user.svg" alt="Uživatel" height="17"></td><td><form name="formaction" method="post" style="display: inline;"><input type="hidden" id="postaction" name="postaction" value=""><input type="hidden" id="postv1" name="postv1" value=""><input type="hidden" id="postv2" name="postv2" value=""><input type="hidden" id="postv3" name="postv3" value=""></form>
+<span onclick="odeslatakci('rating','19006859','19051331','Profi-car.cz');return false;" class="paction">Všechny inzeráty a hodnocení uživatele</span></td></tr>
+<tr><td height="22px"><img id="obrfavour" src="https://www.bazos.cz/obrazky/favourite.svg" alt="Oblíbené" height="18"></td><td><span id="favour"><a href="https://www.bazos.cz/oblibene.php" rel="nofollow">Přidat do oblíbených</a></span></td></tr>
+<tr><td height="22px"><img src="https://www.bazos.cz/obrazky/spam.svg" alt="Spam" height="17"></td><td><span onclick="odeslatakci('spam','226928065');return false;" class="paction">Označit špatný inzerát</span></td></tr>
+<tr><td height="22px"><img src="https://www.bazos.cz/obrazky/miscat.svg" alt="Chybná kategorie" height="17"></td><td><span onclick="odeslatakci('category','226928065');return false;" class="paction">Označit chybnou kategorii inzerátu</span></td></tr>
+<tr><td height="22px"><img src="https://www.bazos.cz/obrazky/print.svg" alt="Tisk" height="17"></td><td><a href="#" onclick="window.print()">Vytisknout inzerát</a></td></tr>
+<tr><td height="22px"><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fauto.bazos.cz%2Finzerat%2F226928065%2Fskoda-fabia-4-10tsi-ambition-70kw-cz-1maj-2022.php" target="_blank" rel="nofollow"><img src="https://www.bazos.cz/obrazky/facebook.svg" alt="Facebook" height="22"></a></td><td><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fauto.bazos.cz%2Finzerat%2F226928065%2Fskoda-fabia-4-10tsi-ambition-70kw-cz-1maj-2022.php" target="_blank" rel="nofollow">Sdílejte na Facebooku</a></td></tr>
+<tr><td height="22px"><img src="https://www.bazos.cz/obrazky/mail.svg" alt="Mail" height="17"></td><td><span onclick="odeslatakci('recommend','226928065');return false;" class="paction">Doporučit kamarádovi</span></td></tr>
+<tr><td height="22px"><img src="https://www.bazos.cz/obrazky/similar.svg" alt="Podobné" height="17"></td><td><a href="https://auto.bazos.cz/inzeraty/%C5%A1koda-fabia/">Vyhledat podobné inzeráty</a></td></tr>
+</table>
+
+</td></tr>
+</table>
+<br>
+
+<script>
+function nahledy() {
+  var na1 = document.getElementById("nahledy1");
+  var na2 = document.getElementById("nahledy2");
+  var na3 = document.getElementById("nahledy3");
+  var na4 = document.getElementById("nahledy4");
+  if (na1.style.display === "none") {
+    na1.style.display = "block";
+    na2.style.display = "block";
+    na3.style.display = "none";
+    na4.style.display = "none";
+  } else {
+    na1.style.display = "none";
+    na2.style.display = "none";
+    na3.style.display = "block";
+    na4.style.display = "block";
+  }
+}
+</script>
+
+
+<div class="kontaktniformular"><div class="oranzovy" id="overlaymail"><b>Kontaktovat inzerenta emailem</b><br><br>
+Kontaktovat emailem může pouze ověřený uživatel.<br>
+<br>
+Vaše telefonní číslo <span class="ztop">*</span><br>
+<input type="text" name="teloverit2" id="teloverit2" maxlength="30" autocomplete="off" onkeydown="if (event.keyCode == 13) odeslatrequest('/ad-mail.php','idi=226928065&teloverit='+encodeURIComponent(document.getElementById('teloverit2').value),'overlaymail');">
+<br><br>
+<button type="button" id="mailbutton" onclick="odeslatrequest('/ad-mail.php','idi=226928065&teloverit='+encodeURIComponent(document.getElementById('teloverit2').value),'overlaymail');">Odeslat</button>
+</div></div>
+
+
+<br>
+
+<div class="podobne">
+<div id="container_one"></div><br><br><div class="listainzerat"><span onclick="odeslatakci('rating','19006859','19051331','Profi-car.cz');return false;" class="paction">Další inzeráty uživatele</span></div>
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227246998/skoda-fabia-4-10tsi-ambition-70kw-cz-1maj-2022-dph.php"><img src="https://www.bazos.cz/img/1t/998/227246998.jpg?t=1796230771" class="obrazek" alt="Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2022, DPH" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227246998/skoda-fabia-4-10tsi-ambition-70kw-cz-1maj-2022-dph.php">Škoda Fabia 4 1.0TSI Ambition, 70kW, CZ, 1.MAJ, 2022, DPH</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>Vozidlo je po prvním majiteli s pravidelným servisem. NEHAVAROVANÉ - CEBIA k dispozici! Připravené na zimu, obuté na zimních pneumatikách!
+Jasný původ - koupené nové v CZ, CEBIA k dispozici!
+K vozu všechny klíče včetně veškeré palubní literatury
+Z ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  249 999 Kč</span></b></div>
+<div class="inzeratylok">Blansko<br>680 01</div>
+<div class="inzeratyview">62 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227246998');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227246998');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19006859','19051331','Profi-car.cz');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227246998','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/225775603/skoda-fabia-iii-kombi-fl-10mpi-ambition-44kw-1maj-dph.php"><img src="https://www.bazos.cz/img/1t/603/225775603.jpg?t=1795171052" class="obrazek" alt="Škoda Fabia III kombi FL 1.0MPI Ambition,44kW,1.MAJ,2022,DPH" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/225775603/skoda-fabia-iii-kombi-fl-10mpi-ambition-44kw-1maj-dph.php">Škoda Fabia III kombi FL 1.0MPI Ambition,44kW,1.MAJ,2022,DPH</a></span><span class=velikost10> - <span title="TOP 21x Platí do 30.12. 2026" class="ztop">TOP</span> - [2.12. 2026]</span><br>
+<div class=popis>Vozidlo je po operativním leasingu s pravidelným servisem v autorizovaném servisu Škoda. Připraveno na zimních pneumatikách.
+Jasný původ - koupené nové v DE
+K vozu všechny klíče včetně veškeré palubní literatury
+Záruka na původ a počet najetých ki ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  199 999 Kč</span></b></div>
+<div class="inzeratylok">Blansko<br>680 01</div>
+<div class="inzeratyview">2433 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','225775603');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','225775603');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19006859','19774995','Profi-car.cz');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','225775603','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+<br><br>
+<div class="listainzerat">Podobné inzeráty</div>
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227251956/skoda-fabia-10-tsi-70-kw-combi.php"><img src="https://www.bazos.cz/img/1t/956/227251956.jpg" class="obrazek" alt="Škoda Fabia, 1.0 tsi 70 kw / combi" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227251956/skoda-fabia-10-tsi-70-kw-combi.php">Škoda Fabia, 1.0 tsi 70 kw / combi</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Fabia hledá nového majitele
+
+- Motorizace: objem 1.0, 70 kW, Benzín
+- 1. registrace: 01/2021
+- Nájezd km: 113 000 km
+- Původ: Česká republika
+- Převodovka: Manuální
+- Pohon: 4x2
+- Karoserie: Kombi (podobná třída jako vw polo, Hyundai i2 ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  196 900 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>196 00</div>
+<div class="inzeratyview">1 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227251956');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227251956');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19102360','23057476','CATCHY+CARS+s.r.o.');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227251956','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227251832/skoda-fabia-10-tsi-70-kw.php"><img src="https://www.bazos.cz/img/1t/832/227251832.jpg" class="obrazek" alt="Škoda Fabia, 1.0 tsi 70 kW" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227251832/skoda-fabia-10-tsi-70-kw.php">Škoda Fabia, 1.0 tsi 70 kW</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Fabia hledá nového majitele
+
+- Motorizace: objem 1.0, 70 kW, Benzín
+- 1. registrace: 02/2022
+- Nájezd km: 139 000 km
+- Původ: Česká republika
+- Převodovka: Manuální
+- Pohon: 4x2
+- Karoserie: Kombi (podobná třída jako vw polo, Hyundai i2 ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  189 900 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>196 00</div>
+<div class="inzeratyview">2 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227251832');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227251832');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19102360','23057476','CATCHY+CARS+s.r.o.');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227251832','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227251029/skoda-fabia-10-tsi-70-kwpark-senzory.php"><img src="https://www.bazos.cz/img/1t/029/227251029.jpg" class="obrazek" alt="Škoda Fabia, 1.0 tsi 70 kW/park. senzory" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227251029/skoda-fabia-10-tsi-70-kwpark-senzory.php">Škoda Fabia, 1.0 tsi 70 kW/park. senzory</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Fabia hledá nového majitele
+
+- Motorizace: objem 1.0, 70 kW, Benzín
+- 1. registrace: 2021
+- Nájezd km: 79 000 km
+- Původ: Česká republika
+- Převodovka: Manuální
+- Pohon: 4x2
+- Karoserie: Kombi (podobná třída jako vw polo, Hyundai i20, K ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  218 900 Kč</span></b></div>
+<div class="inzeratylok">Praha 9<br>196 00</div>
+<div class="inzeratyview">27 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227251029');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227251029');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19102360','23057476','CATCHY+CARS+s.r.o.');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227251029','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227250734/skoda-fabia-12tsi-66kw-1majitel.php"><img src="https://www.bazos.cz/img/1t/734/227250734.jpg" class="obrazek" alt="Škoda Fabia,  1.2TSi, 66kW, 1.MAJITEL" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227250734/skoda-fabia-12tsi-66kw-1majitel.php">Škoda Fabia,  1.2TSi, 66kW, 1.MAJITEL</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>PRODÁM: Škoda Fabia,  1.2TSi, 66kW, 1.MAJITEL
+Prodám udržovanou a úspornou Škodu Fabia 3. generace s osvědčeným čtyřválcovým benzínovým motorem 1.2 TSI (66 kW / 90 koní) novější řady EA211 (spolehlivé rozvody řešené řemenem) a 5stupňovou manuální př ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  159 000 Kč</span></b></div>
+<div class="inzeratylok">Olomouc<br>779 00</div>
+<div class="inzeratyview">41 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227250734');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227250734');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19169965','19736801','info%40justcars.cz');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227250734','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227250240/skoda-fabia-2-combi-14-16v-mpi-114tkm-facelift.php"><img src="https://www.bazos.cz/img/1t/240/227250240.jpg" class="obrazek" alt="Škoda Fabia 2 combi 1.4 16V MPI 114tkm FACELIFT" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227250240/skoda-fabia-2-combi-14-16v-mpi-114tkm-facelift.php">Škoda Fabia 2 combi 1.4 16V MPI 114tkm FACELIFT</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>2.12.2026 - Najeto: 114 tis km
+(uvedený nájezd garantujeme a doložíme)
+Přihlášení do provozu: 12/2010
+Palivo: Benzín
+Objem: 1397  ccm
+Výkon: 63 kw
+Převodovka: Manuální
+Převodový stupeň: 5ti stupňová
+Pohon: Přední náprava
+Historie a dokumenty ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  134 000 Kč</span></b></div>
+<div class="inzeratylok">Šumperk<br>789 01</div>
+<div class="inzeratyview">34 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227250240');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227250240');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19104493','19304864','Renttech+Czech+s.r.o.');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227250240','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227249745/skoda-fabia-3-combi-10-tsi-70-kw-navigace-frontassistdph.php"><img src="https://www.bazos.cz/img/1t/745/227249745.jpg" class="obrazek" alt="Škoda Fabia 3 Combi 1,0 TSI 70 KW, NAVIGACE, frontassist,DPH" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227249745/skoda-fabia-3-combi-10-tsi-70-kw-navigace-frontassistdph.php">Škoda Fabia 3 Combi 1,0 TSI 70 KW, NAVIGACE, frontassist,DPH</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>ŠKODA Fabia 3 combi
+1,0 TSI benzín 70 KW rozvod motoru - řemenem
+Dovoz Německo
+První registrace 14.10.2019
+najeto : 142232 km
+
+SERVISNÍ KNIHA - Pravidelné intervaly, servisováno v AUTORIZOVANÉM SERVISU ŠKODA
+
+barva : bílá
+
+Automobil je včet ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  219 000 Kč</span></b></div>
+<div class="inzeratylok">Uherské Hradiště<br>687 09</div>
+<div class="inzeratyview">48 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227249745');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227249745');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19000080','19119305','auto.paroulek%40seznam.cz');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227249745','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227249643/skoda-fabia-combi-12-tsi-benzin-81kw.php"><img src="https://www.bazos.cz/img/1t/643/227249643.jpg" class="obrazek" alt="Škoda Fabia Combi 1.2 Tsi, Benzin, 81kw" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227249643/skoda-fabia-combi-12-tsi-benzin-81kw.php">Škoda Fabia Combi 1.2 Tsi, Benzin, 81kw</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>Prodám Fabii 3 s bohatou výbavou a benzinovým motorem 81kw, 6 stupňouvá manuální převodovka.
+R.v 2015, najeto 103.000 km, auto mělo vždy pravidelný servis, servisni knížka k dispozici. Podvozek, motor, převodovka funguji skvěle.
+
+Výbava:
+Vyhrivan ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  205 000 Kč</span></b></div>
+<div class="inzeratylok">Praha 10<br>109 00</div>
+<div class="inzeratyview">62 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227249643');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227249643');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','0','19108842','Pavel');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227249643','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227248841/skoda-fabia-combi-12-tsi-66-kw-style-plus-2016.php"><img src="https://www.bazos.cz/img/1t/841/227248841.jpg?t=1796233514" class="obrazek" alt="Škoda Fabia Combi 1.2 TSI 66 kW Style Plus | 2016 |" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227248841/skoda-fabia-combi-12-tsi-66-kw-style-plus-2016.php">Škoda Fabia Combi 1.2 TSI 66 kW Style Plus | 2016 |</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>Škoda Fabia Combi 1.2 TSI 66 kW Style Plus | 2016 | cca 130 000 km
+
+Prodáme Škodu Fabia Combi s benzínovým motorem 1.2 TSI o výkonu 66 kW ve výbavě Style Plus.
+
+Auto je ve velmi dobrém stavu, s běžnými známkami používání a je garážované. Před necelým ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  199 000 Kč</span></b></div>
+<div class="inzeratylok">Prostějov<br>798 09</div>
+<div class="inzeratyview">62 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227248841');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227248841');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19625506','19606807','Petra');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227248841','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227246338/skoda-fabia-rs-tuning-rok-2006-top-stav-stk-102028.php"><img src="https://www.bazos.cz/img/1t/338/227246338.jpg" class="obrazek" alt="Škoda Fabia- RS - TUNING - ROK: 2006 - TOP STAV- STK 10/2028" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227246338/skoda-fabia-rs-tuning-rok-2006-top-stav-stk-102028.php">Škoda Fabia- RS - TUNING - ROK: 2006 - TOP STAV- STK 10/2028</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>PRODÁM nebo VYMĚNÍM 
+
+
+Škoda Fabia 1.generace jedna z posledních RS co vyjela z linky ve Škoda Auto Mladá Boleslav.
+S motorem 1.9TDI (BLT) 96kW se software na 125kW.
+Vůz je po pravém CELOLAKU barvy MAMBA GREEN zapsaná v TP.
+Žádný polep!!!
+ZCEL ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  200 000 Kč</span></b></div>
+<div class="inzeratylok">Česká Lípa<br>472 01</div>
+<div class="inzeratyview">77 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227246338');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227246338');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19000040','19036224','RS');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227246338','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="https://auto.bazos.cz/inzerat/227246249/skoda-fabia-3-combi-mpi-2017.php"><img src="https://www.bazos.cz/img/1t/249/227246249.jpg" class="obrazek" alt="Škoda Fabia 3 combi MPI 2017" width="170" height="128"></a>
+<span class=nadpis><a href="https://auto.bazos.cz/inzerat/227246249/skoda-fabia-3-combi-mpi-2017.php">Škoda Fabia 3 combi MPI 2017</a></span><span class=velikost10> - [2.12. 2026]</span><br>
+<div class=popis>2.12.2026 - Najeto: 123 305 km
+(uvedený nájezd garantujeme a doložíme)
+Přihlášení do provozu: 05/2017
+Palivo: Benzín
+Objem: 999 ccm
+Výkon: 55 kW (75 koní)
+Převodovka: Manuální
+Převodový stupeň: 5 stupňová
+Pohon: Pohon předních kol
+
+Historie ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  199 000 Kč</span></b></div>
+<div class="inzeratylok">Šumperk<br>789 01</div>
+<div class="inzeratyview">66 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','227246249');return false;" class="akce paction">Označit špatný inzerát</span> <span onclick="odeslatakci('category','227246249');return false;" class="akce paction">Chybnou kategorii</span> <span onclick="odeslatakci('rating','19104493','19304864','Renttech+Czech+s.r.o.');return false;" class="akce paction">Ohodnotit uživatele</span> <span onclick="odeslatakci('edit','227246249','auto');return false;" class="akce paction">Smazat/Upravit/Topovat</span>
+</div>
+</div>
+
+
+</div>
+
+
+</div></div><br>
+
+&copy;2026 Bazoš -  <b>Inzerce, Bazar Škoda</b><br>
+<a href="https://www.bazos.cz/napoveda.php">Nápověda</a>, <a href="https://www.bazos.cz/dotazy.php">Dotazy</a>, <a href="https://www.bazos.cz/hodnoceni.php">Hodnocení</a>, <a href="https://www.bazos.cz/kontakt.php">Kontakt</a>, <a href="https://www.bazos.cz/reklama.php">Reklama</a>, <a href="https://www.bazos.cz/podminky.php">Podmínky</a>, <a href="https://www.bazos.cz/ochrana-udaju.php">Ochrana údajů</a>, <a href="https://www.bazos.cz/rss.php?rub=au&cat=93">RSS</a>, <form name="formvkm" id="formvkm" method="post" style="display: inline;"><input type="hidden" name="vkm" value="m"><input type="submit" class="vkm" value="Mobilní verze"></form><br>
+
+Inzeráty Auto celkem: <b>437231</b>, za 24 hodin: <b>23023</b><br><br>
+<a href="https://www.bazos.cz/mapa-kategorie.php">Mapa kategorií</a>, <a href="https://auto.bazos.cz/mapa-search.php">Nejvyhledávanější výrazy</a>
+<br>
+Země: <a href="https://auto.bazos.cz">Česká republika</a>, <a href="https://auto.bazos.sk">Slovensko</a>, <a href="https://auto.bazos.pl">Polsko</a>, <a href="https://auto.bazos.at">Rakousko</a>
+<br>
+<br>
+</div>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NZW1QTHKBB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-NZW1QTHKBB');
+</script>
+
+</body>
+</html>
