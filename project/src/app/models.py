@@ -112,6 +112,7 @@ class SearchHit(Base):
     bazos_id: Mapped[int] = mapped_column(ForeignKey("listings.bazos_id"), nullable=False)
     notified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     hidden: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    telegram_message_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
 
     search: Mapped[Search] = relationship(back_populates="hits")
     listing: Mapped[Listing] = relationship(back_populates="hits")
@@ -133,6 +134,7 @@ class Watch(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     bazos_id: Mapped[int] = mapped_column(ForeignKey("listings.bazos_id"), nullable=False)
     last_price_czk: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    telegram_message_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

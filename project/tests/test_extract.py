@@ -42,6 +42,15 @@ def test_volume_written_as_litres_or_cc():
     assert extract_fields("Renault Trafic", "1,6").volume_cc == 1600
     assert extract_fields("Renault Trafic", "rok 2014, 2.0 v textu").volume_cc == 2000
     assert extract_fields("Renault Trafic 2014", "najeto 164000 km, rok 2014").volume_cc is None
+    astra = extract_fields("Opel Astra", "1.6nafta 2018")
+    assert astra.volume_cc == 1600
+    assert astra.fuel == "diesel"
+    assert astra.year == 2018
+    assert extract_fields("Opel", "1,6diesel").volume_cc == 1600
+    assert extract_fields("Opel", "1.6дизель").volume_cc == 1600
+    assert extract_fields("Opel", "1.6benzin").volume_cc == 1600
+    assert extract_fields("Opel", "1.6CDTI").volume_cc == 1600
+    assert extract_fields("Opel", "1.6 CDTI").volume_cc == 1600
 
 
 def test_accident_flags():

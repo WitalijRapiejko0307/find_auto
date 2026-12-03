@@ -24,7 +24,8 @@ _MILEAGE_TKM = re.compile(r"(\d+)\s*t\s*km\b", re.IGNORECASE)
 _MILEAGE_KM = re.compile(r"(\d[\d\s]*)\s*km\b", re.IGNORECASE)
 
 _ENGINE_MARK = (
-    r"tsi|tdi|tfsi|mpi|cdi|dci|crdi|crd|fsi|gdi|hdi|jtd|mjet|tce|d4d|vti|thp"
+    r"tsi|tdi|tfsi|mpi|cdti|cdi|dci|crdi|crd|fsi|gdi|hdi|jtd|mjet|tce|d4d|vti|thp|"
+    r"nafta|diesel|дизель|benzin|benzín|petrol"
 )
 _VOLUME_LITRE = re.compile(
     rf"\b(\d)[.,](\d)\s*(?:{_ENGINE_MARK})\b",
@@ -125,7 +126,7 @@ def _extract_mileage(title: str, description: str) -> int | None:
 def _has_diesel_word(text: str) -> bool:
     return bool(
         re.search(
-            r"\b(nafta|diesel|tdi|cdi|dci|hdi)\b",
+            r"(?<![a-zа-яё])(nafta|diesel|дизель|tdi|cdti|cdi|dci|hdi)\b",
             text,
             re.IGNORECASE,
         )

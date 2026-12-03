@@ -443,23 +443,24 @@ async def send_listing_notification(
     search_id: int,
     *,
     extra: str | None = None,
-) -> None:
+) -> Message | None:
     text = format_listing_caption(listing)
     if extra:
         text = f"{extra}\n\n{text}"
     keyboard = listing_notify_keyboard(search_id, listing.bazos_id)
     if listing.photo_url:
         try:
-            await bot.send_photo(
+            return await bot.send_photo(
                 chat_id,
                 listing.photo_url,
                 caption=text[:1024],
                 reply_markup=keyboard,
             )
-            return
         except Exception:
             logger.exception("send_photo failed for %s", listing.bazos_id)
-    await bot.send_message(chat_id, text, reply_markup=keyboard, disable_web_page_preview=False)
+    return await bot.send_message(
+        chat_id, text, reply_markup=keyboard, disable_web_page_preview=False
+    )
 
 
 def create_dispatcher(bot: Bot) -> Any:

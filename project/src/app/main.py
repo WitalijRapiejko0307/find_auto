@@ -44,6 +44,16 @@ async def init_db() -> None:
                 "ALTER TABLE listings ADD COLUMN IF NOT EXISTS section_slug VARCHAR(64)"
             )
         )
+        await conn.execute(
+            text(
+                "ALTER TABLE search_hits ADD COLUMN IF NOT EXISTS telegram_message_id BIGINT"
+            )
+        )
+        await conn.execute(
+            text(
+                "ALTER TABLE watches ADD COLUMN IF NOT EXISTS telegram_message_id BIGINT"
+            )
+        )
     logger.info(
         "Таблицы созданы через metadata.create_all (для продакшена: alembic upgrade head)"
     )
