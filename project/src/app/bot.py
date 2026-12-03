@@ -343,6 +343,10 @@ async def cmd_searches(message: Message) -> None:
             parts.append(f"год {s.year_from or '…'}–{s.year_to or '…'}")
         if s.fuel and s.fuel != "any":
             parts.append(s.fuel)
+        if s.volume_from is not None or s.volume_to is not None:
+            parts.append(
+                f"объём {s.volume_from or '…'}–{s.volume_to or '…'} см³"
+            )
         if s.price_from is not None or s.price_to is not None:
             parts.append(f"{s.price_from or '…'}–{s.price_to or '…'} Kč")
         if s.exclude_brands:
