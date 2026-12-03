@@ -520,10 +520,19 @@ def listing_notify_keyboard(search_id: int, bazos_id: int) -> InlineKeyboardMark
 
 def format_usd_line(listing: Listing) -> str:
     if listing.usd_net is not None:
-        return f"Примерно {listing.usd_net} USD (нетто)"
+        line = f"Примерно {listing.usd_net} USD (нетто)"
+        if listing.fuel == "electric":
+            line += ". Электро: пошлина принята 0"
+        return line
     note = (listing.price_note or "").lower()
     if "volume" in note:
         return "Цену в USD посчитать нельзя: не найден объём."
+    if "year" in note:
+        return "Цену в USD посчитать нельзя: не найден год."
+    if "price is missing" in note:
+        return "Цену в USD посчитать нельзя: в объявлении нет настоящей цены."
+    if "exchange rate" in note:
+        return "Цену в USD посчитать не удалось: курсы недоступны."
     if listing.price_note:
         return listing.price_note
     return "Цена в USD не рассчитана"

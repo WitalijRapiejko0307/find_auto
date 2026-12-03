@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 _SRC = Path(__file__).resolve().parent.parent
@@ -20,7 +21,7 @@ from sqlalchemy import text
 from app.bot import create_dispatcher
 from app.config import settings
 from app.db import engine
-from app.jobs import scan_searches_loop, scan_watches_loop
+from app.jobs import autogood_check_loop, scan_searches_loop, scan_watches_loop
 from app.models import Base
 
 logging.basicConfig(
@@ -64,7 +65,10 @@ async def init_db() -> None:
                 "ALTER TABLE watches ADD COLUMN IF NOT EXISTS telegram_message_id BIGINT"
             )
         )
-        if os.getenv("WIPE_DB", "").strip() == "1":
+        # Очистка только если в WIPE_DB лежит сегодняшняя дата (UTC, ГГГГ-ММ-ДД).
+        # Забытая переменная на следующий день уже ничего не стирает.
+        today = datetime.now(timezone.utc).date().isoformat()
+        if os.getenv("WIPE_DB", "").strip() == today:
             await conn.execute(
                 text(
                     "TRUNCATE notifications, watches, search_hits, listings, "
@@ -83,11 +87,19 @@ async def run_bot() -> None:
 
     await init_db()
 
-    asyncio.create_task(scan_searches_loop(bot), name="scan_searches")
-    asyncio.create_task(scan_watches_loop(bot), name="scan_watches")
+    # Ссылки на задачи хранятся, иначе сборщик мусора может остановить обход.
+    tasks = [
+        asyncio.create_task(scan_searches_loop(bot), name="scan_searches"),
+        asyncio.create_task(scan_watches_loop(bot), name="scan_watches"),
+        asyncio.create_task(autogood_check_loop(bot), name="autogood_check"),
+    ]
 
     logger.info("Бот запущен (long polling)")
-    await dp.start_polling(bot)
+    try:
+        await dp.start_polling(bot)
+    finally:
+        for task in tasks:
+            task.cancel()
 
 
 def main() -> None:

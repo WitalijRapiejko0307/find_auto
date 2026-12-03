@@ -85,3 +85,34 @@ def test_translate_offline_glossary():
     assert "бензин" in out
     assert "пробег" in out
     assert "коробка" in out
+
+def test_year_ignores_stk_and_future_dates():
+    assert extract_fields("Škoda", "STK do 2027, rok výroby 2016, 2.0 TDI").year == 2016
+    assert extract_fields("Škoda", "STK do 2027, 1.6 TDI").year is None
+    assert extract_fields("Škoda", "pojištění do 2029").year is None
+
+
+def test_consumption_and_weight_are_not_volume():
+    assert extract_fields("Fabia", "spotřeba 5,2 l/100km").volume_cc is None
+    assert extract_fields("Fabia", "spotřeba 1,8 l/100 km").volume_cc is None
+    assert extract_fields("Auto", "tažné 2.5 t, motor 1.9 TDI").volume_cc == 1900
+    assert extract_fields("Fabia", "spotřeba 5,2 l/100km, objem 1.2").volume_cc == 1200
+
+
+def test_bare_number_needs_engine_context():
+    assert extract_fields("Auto", "cena 3500 najeto 5000 km").volume_cc is None
+    assert extract_fields("Auto", "objem 1998 ccm").volume_cc == 1998
+    assert extract_fields("Auto", "objem motoru 1685").volume_cc == 1685
+
+
+def test_volume_out_of_plausible_range_is_dropped():
+    assert extract_fields("Auto", "500 ccm").volume_cc is None
+    assert extract_fields("Auto", "9999 ccm").volume_cc is None
+
+
+def test_elektro_in_comfort_features_is_not_electric():
+    assert extract_fields("Auto", "elektrické stahování oken, 1.6 benzin").fuel == "petrol"
+    assert extract_fields("Auto", "elektro stahování oken, 1.6 TDI").fuel == "diesel"
+    assert extract_fields("Tesla Model 3", "čistě elektro").fuel == "electric"
+    assert extract_fields("Tesla Model 3", "elektromobil").fuel == "electric"
+    assert extract_fields("Nissan Leaf", "BEV 2021").fuel == "electric"

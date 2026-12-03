@@ -1,5 +1,9 @@
 from .client import (
+    BROWSER_UA,
+    BazosBlocked,
     BazosClient,
+    BazosError,
+    BazosTemporaryError,
     ListingCard,
     ListingDetail,
     parse_detail_html,
@@ -7,6 +11,10 @@ from .client import (
 )
 
 __all__ = [
+    "BROWSER_UA",
+    "BazosBlocked",
+    "BazosError",
+    "BazosTemporaryError",
     "BazosClient",
     "ListingCard",
     "ListingDetail",

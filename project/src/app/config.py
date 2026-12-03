@@ -35,6 +35,9 @@ class Settings:
     search_interval_sec: int
     watch_interval_sec: int
     max_pages: int
+    first_pass_pages: int
+    first_send_limit: int
+    admin_telegram_id: int | None
 
     def __init__(self) -> None:
         self.telegram_bot_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -51,6 +54,11 @@ class Settings:
         self.search_interval_sec = _int("SEARCH_INTERVAL_SEC", 900)
         self.watch_interval_sec = _int("WATCH_INTERVAL_SEC", 14400)
         self.max_pages = _int("MAX_PAGES", 0)
+        # Первый проход нового поиска: не больше стольких страниц списка и сообщений.
+        self.first_pass_pages = _int("FIRST_PASS_PAGES", 10)
+        self.first_send_limit = _int("FIRST_SEND_LIMIT", 20)
+        admin = os.getenv("ADMIN_TELEGRAM_ID", "").strip()
+        self.admin_telegram_id = int(admin) if admin.lstrip("-").isdigit() else None
 
 
 settings = Settings()

@@ -5,6 +5,8 @@ from dataclasses import dataclass
 
 import httpx
 
+from pricing.customs import age_code  # noqa: F401  (общая функция возраста)
+
 NBRB_CZK_URL = "https://api.nbrb.by/exrates/rates/CZK?parammode=2"
 NBRB_EUR_URL = "https://api.nbrb.by/exrates/rates/EUR?parammode=2"
 CALC_URL = "https://autogood.by/calc/calc-tax.php"
@@ -20,15 +22,6 @@ class PriceQuote:
     usd_net: int | None
     usd_gross: int | None
     note: str
-
-
-def age_code(year: int, now_year: int = 2026) -> int:
-    age = now_year - year
-    if age < 3:
-        return 0
-    if age <= 5:
-        return 1
-    return 2
 
 
 def parse_usd_total(html: str) -> int | None:
@@ -102,6 +95,8 @@ async def quote_usd(
     if year is None:
         return PriceQuote(None, None, "year is missing")
 
+    # Эталонный калькулятор: в боте больше не используется для расчёта, только для
+    # еженедельной сверки (см. pricing/autocheck.py).
     electric_or_erev = fuel in ("electric", "erev")
     if not electric_or_erev and volume_cc is None:
         return PriceQuote(None, None, "volume is missing")

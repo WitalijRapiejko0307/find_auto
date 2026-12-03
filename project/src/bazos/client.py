@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import time
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urljoin
@@ -29,6 +30,20 @@ _REMOVED_MARKERS = (
 
 _INZERAT_HREF_RE = re.compile(r"/inzerat/(\d+)/([^\"'?#]+)")
 
+BROWSER_UA = _BROWSER_UA
+
+
+class BazosError(Exception):
+    """Запрос к Bazoš не удался."""
+
+
+class BazosBlocked(BazosError):
+    """Сайт ответил 403, 429 или 503: похоже на блокировку или перегрузку."""
+
+
+class BazosTemporaryError(BazosError):
+    """Временный сбой: 5xx, сеть или страница без разметки объявления."""
+
 
 @dataclass
 class ListingCard:
@@ -55,6 +70,8 @@ class ListingDetail:
     photo_urls: list[str]
     removed: bool
     section_slug: str | None = None
+    # Страница пришла, но разметки объявления в ней нет (капча, ошибка). Это не «снято».
+    parse_failed: bool = False
 
 
 def parse_price_czk(text: str | None) -> int | None:
@@ -285,7 +302,8 @@ def parse_detail_html(html: str, url: str) -> ListingDetail:
     photo_urls = _detail_photos(soup)
     section_slug = _detail_section(soup)
 
-    removed = not title and not description
+    parse_failed = not title and not description
+    removed = False
 
     return ListingDetail(
         bazos_id=bazos_id,
@@ -298,7 +316,11 @@ def parse_detail_html(html: str, url: str) -> ListingDetail:
         photo_urls=photo_urls,
         removed=removed,
         section_slug=section_slug,
+        parse_failed=parse_failed,
     )
+
+
+_BLOCK_STATUSES = frozenset({403, 429, 503})
 
 
 class BazosClient:
@@ -312,6 +334,24 @@ class BazosClient:
             )
         self._client = client
         self.pause_seconds = pause_seconds
+        self._last_request = 0.0
+
+    async def _get(self, url: str, params: dict[str, str] | None = None) -> httpx.Response:
+        """Любой запрос к сайту: с паузой между запросами и разбором статуса."""
+        wait = self.pause_seconds - (time.monotonic() - self._last_request)
+        if wait > 0:
+            await asyncio.sleep(wait)
+        try:
+            response = await self._client.get(url, params=params)
+        except httpx.HTTPError as exc:
+            raise BazosTemporaryError(str(exc)) from exc
+        finally:
+            self._last_request = time.monotonic()
+        if response.status_code in _BLOCK_STATUSES:
+            raise BazosBlocked(f"HTTP {response.status_code} for {url}")
+        if response.status_code >= 500:
+            raise BazosTemporaryError(f"HTTP {response.status_code} for {url}")
+        return response
 
     async def aclose(self) -> None:
         if self._owns_client:
@@ -338,19 +378,17 @@ class BazosClient:
         query: str,
         price_from: int | None,
         price_to: int | None,
-        zip_code: str | None,
-        radius_km: int | None,
         page_offset: int,
     ) -> dict[str, str]:
-        params: dict[str, str] = {"kitx": "ano", "humkreis": str(radius_km if radius_km is not None else 25)}
+        # Фильтры сайта: текст и цена (решение заказчика, см. docs/postanovka-bazos-klient.md).
+        # Индекс и радиус бот не использует.
+        params: dict[str, str] = {"kitx": "ano"}
         if query:
             params["hledat"] = query
         if price_from is not None:
             params["cenaod"] = str(price_from)
         if price_to is not None:
             params["cenado"] = str(price_to)
-        if zip_code:
-            params["hlokalita"] = zip_code
         if page_offset > 0:
             params["crp"] = str(page_offset)
         return params
@@ -361,10 +399,9 @@ class BazosClient:
         query: str = "",
         price_from: int | None = None,
         price_to: int | None = None,
-        zip_code: str | None = None,
-        radius_km: int | None = 25,
         max_pages: int = 1,
         stop_ids: set[int] | None = None,
+        known_ids: set[int] | None = None,
     ) -> tuple[list[ListingCard], bool]:
         results: list[ListingCard] = []
         seen_ids: set[int] = set()
@@ -374,16 +411,12 @@ class BazosClient:
         hit_anchor = False
 
         while page_index < page_limit:
-            if page_index > 0 and self.pause_seconds > 0:
-                await asyncio.sleep(self.pause_seconds)
-
             page_offset = page_index * PAGE_SIZE
             url = self._search_url(brand_slug, page_offset)
-            params = self._search_params(
-                query, price_from, price_to, zip_code, radius_km, page_offset
-            )
-            response = await self._client.get(url, params=params)
-            response.raise_for_status()
+            params = self._search_params(query, price_from, price_to, page_offset)
+            response = await self._get(url, params=params)
+            if response.status_code >= 400:
+                raise BazosError(f"HTTP {response.status_code} for {url}")
             page_cards = self.parse_list_html(response.text)
             if not page_cards:
                 break
@@ -396,7 +429,11 @@ class BazosClient:
                     seen_ids.add(card.bazos_id)
                     results.append(card)
                     fresh += 1
-            if hit_anchor or fresh == 0 or len(page_cards) < PAGE_SIZE:
+            # Страница, где все объявления для этого поиска уже известны, — конец обхода.
+            all_known = bool(known_ids) and all(
+                card.bazos_id in known_ids for card in page_cards
+            )
+            if hit_anchor or fresh == 0 or all_known or len(page_cards) < PAGE_SIZE:
                 break
             page_index += 1
 
@@ -408,8 +445,8 @@ class BazosClient:
         if not url.startswith("http"):
             url = _absolute_url(url) or url
 
-        response = await self._client.get(url)
-        if response.status_code == 404:
+        response = await self._get(url)
+        if response.status_code in (404, 410):
             return ListingDetail(
                 bazos_id=bazos_id,
                 url=url,
@@ -422,7 +459,11 @@ class BazosClient:
                 removed=True,
             )
 
+        if response.status_code >= 400:
+            raise BazosError(f"HTTP {response.status_code} for {url}")
         detail = self.parse_detail_html(response.text, url)
+        if detail.parse_failed:
+            raise BazosTemporaryError(f"no listing markup in {url}")
         if detail.bazos_id == 0:
             detail = ListingDetail(
                 bazos_id=bazos_id,
