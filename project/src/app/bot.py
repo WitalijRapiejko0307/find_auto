@@ -12,6 +12,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.db import async_session_factory
 from app.models import Listing, Search, User, Watch
 from extract.parse import parse_volume_input
@@ -19,6 +20,20 @@ from extract.parse import parse_volume_input
 logger = logging.getLogger(__name__)
 
 router = Router(name="bot")
+
+
+async def _owner_only(handler, event, data):
+    """Если задан ADMIN_TELEGRAM_ID, ботом пользуется только этот пользователь."""
+    owner = settings.admin_telegram_id
+    user = data.get("event_from_user")
+    if owner is not None and (user is None or user.id != owner):
+        logger.info("Ignored update from non-owner user %s", getattr(user, "id", None))
+        return None
+    return await handler(event, data)
+
+
+router.message.outer_middleware(_owner_only)
+router.callback_query.outer_middleware(_owner_only)
 
 
 class FindForm(StatesGroup):
