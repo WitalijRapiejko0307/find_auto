@@ -137,3 +137,13 @@ def test_diesel_markers_hdi_and_volvo_d():
     assert extract_fields("Volvo V40 1.6D2", "").fuel == "diesel"
     assert extract_fields("Volvo XC60 D5 awd", "").fuel == "diesel"
     assert extract_fields("Škoda Octavia 1.4 TSI", "").fuel == "petrol"
+
+
+def test_fuel_czech_adjective_and_petrol_markers():
+    from extract.parse import extract_fields
+
+    assert extract_fields("Peugeot 5008", "Naftový motor 1.6, 88 kW").fuel == "diesel"
+    assert extract_fields("Peugeot 3008 1.6 Vti", "").fuel == "petrol"
+    assert extract_fields("Peugeot 5008 1.6i", "").fuel == "petrol"
+    assert extract_fields("Renault Megane", "Motor 1,6 16v 81kw").fuel == "petrol"
+    assert extract_fields("Škoda 1.6 TDI", "").fuel == "diesel"

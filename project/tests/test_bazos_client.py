@@ -140,3 +140,25 @@ def test_detail_ok():
     detail = asyncio.run(_client(lambda r: httpx.Response(200, text=html)).fetch_detail(226928065, URL))
     assert not detail.removed and not detail.parse_failed
     assert detail.price_czk == 249_999
+
+
+def test_search_continues_after_short_page():
+    """Страница из 39 карточек не конец списка: Bazoš иногда отдаёт меньше 40."""
+    pages = {0: _list_page(5000, 39), PAGE_SIZE: _list_page(4000, PAGE_SIZE), 2 * PAGE_SIZE: ""}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        offset = int(request.url.params.get("crp", 0) or 0) if "crp" in request.url.params else 0
+        if offset == 0 and request.url.path.rstrip("/").split("/")[-1].isdigit():
+            offset = int(request.url.path.rstrip("/").split("/")[-1])
+        return httpx.Response(200, text=pages.get(offset, ""))
+
+    client = _client(handler)
+    cards, _ = asyncio.run(client.search("peugeot", max_pages=5))
+    assert len(cards) == 39 + PAGE_SIZE
+
+
+def test_absurd_price_is_dropped():
+    from bazos.client import parse_price_czk
+
+    assert parse_price_czk("99 999 999 999 999 Kč") is None
+    assert parse_price_czk("129 900 Kč") == 129900

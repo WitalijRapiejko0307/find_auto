@@ -396,7 +396,12 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                         logger.exception("fetch_detail %s", card.bazos_id)
                         continue
                     changed = _listing_changed(existing, detail)
-                    listing = await process_listing_from_detail(session, http, detail)
+                    try:
+                        listing = await process_listing_from_detail(session, http, detail)
+                    except Exception:
+                        logger.exception("process listing %s", card.bazos_id)
+                        await session.rollback()
+                        continue
                     if not changed:
                         await session.commit()
                         continue
@@ -409,7 +414,12 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                     except Exception:
                         logger.exception("fetch_detail %s", card.bazos_id)
                         continue
-                    listing = await process_listing_from_detail(session, http, detail)
+                    try:
+                        listing = await process_listing_from_detail(session, http, detail)
+                    except Exception:
+                        logger.exception("process listing %s", card.bazos_id)
+                        await session.rollback()
+                        continue
                     if (
                         hit is None
                         and search.max_usd is not None

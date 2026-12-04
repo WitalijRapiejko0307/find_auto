@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 
 BASE_URL = "https://auto.bazos.cz"
 PAGE_SIZE = 40
+MAX_PRICE_CZK = 1_000_000_000
 
 _BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -80,7 +81,9 @@ def parse_price_czk(text: str | None) -> int | None:
     digits = re.sub(r"\D", "", text)
     if not digits:
         return None
-    return int(digits)
+    value = int(digits)
+    # Больше int32 в базу не пишем; такая «цена» — мусор.
+    return value if value <= MAX_PRICE_CZK else None
 
 
 def _normalize_whitespace(text: str) -> str:
@@ -433,7 +436,8 @@ class BazosClient:
             all_known = bool(known_ids) and all(
                 card.bazos_id in known_ids for card in page_cards
             )
-            if hit_anchor or fresh == 0 or all_known or len(page_cards) < PAGE_SIZE:
+            # Страница бывает короче 40 (39 и меньше), это не конец списка.
+            if hit_anchor or fresh == 0 or all_known:
                 break
             page_index += 1
 

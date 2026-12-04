@@ -122,7 +122,15 @@ def _extract_year(title: str, description: str) -> int | None:
     return None
 
 
+MAX_MILEAGE_KM = 2_000_000
+
+
 def _extract_mileage(title: str, description: str) -> int | None:
+    value = _extract_mileage_raw(title, description)
+    return value if value is not None and value <= MAX_MILEAGE_KM else None
+
+
+def _extract_mileage_raw(title: str, description: str) -> int | None:
     text = f"{title} {description}"
 
     m = _MILEAGE_NAJETO.search(text)
@@ -145,7 +153,7 @@ def _extract_mileage(title: str, description: str) -> int | None:
 def _has_diesel_word(text: str) -> bool:
     return bool(
         re.search(
-            r"(?<![a-zа-яё])(nafta|diesel|дизель|tdi|cdti|cdi|dci|hdi)\b",
+            r"(?<![a-zа-яё])(naft\w*|diesel|дизель|tdi|cdti|cdi|dci|hdi|adblue)\b",
             text,
             re.IGNORECASE,
         )
@@ -181,9 +189,12 @@ def _extract_fuel(title: str, description: str) -> str | None:
         return "electric"
     if diesel_ctx and not re.search(r"\b(benzin|benzín|petrol)\b", text):
         return "diesel"
-    if re.search(r"\b(nafta|diesel)\b", text):
+    if re.search(r"\b(naft\w*|diesel)\b", text):
         return "diesel"
     if re.search(r"\b(benzin|benzín|petrol)\b", text):
+        return "petrol"
+    # Обозначения бензиновых моторов: VTi, THP, PureTech, TCe, «1.6i», 16v.
+    if re.search(r"\b(vti|thp|puretech|tce|16v|8v)\b|(?<![\d.,])[1-3][.,]\d\s?i\b", text):
         return "petrol"
     if re.search(r"\b(tsi|tfsi|mpi|fsi|gdi)\b", text):
         return "petrol" if not diesel_ctx else "diesel"
