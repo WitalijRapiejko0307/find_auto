@@ -116,3 +116,24 @@ def test_elektro_in_comfort_features_is_not_electric():
     assert extract_fields("Tesla Model 3", "čistě elektro").fuel == "electric"
     assert extract_fields("Tesla Model 3", "elektromobil").fuel == "electric"
     assert extract_fields("Nissan Leaf", "BEV 2021").fuel == "electric"
+
+
+def test_volume_with_letter_right_after_litres():
+    from extract.parse import extract_fields
+
+    assert extract_fields("Volvo V40 1.6D2 84kW", "").volume_cc == 1600
+    assert extract_fields("Volvo V40 1,6D 2014", "").volume_cc == 1600
+    assert extract_fields("Volvo C30 2.0D4 130kw", "").volume_cc == 2000
+    assert extract_fields("Peugeot 308 1.6HDi", "").volume_cc == 1600
+    # расход и дробные числа по-прежнему не объём
+    assert extract_fields("spotřeba 1.6 l/100km", "").volume_cc is None
+    assert extract_fields("cena 1.65", "").volume_cc is None
+
+
+def test_diesel_markers_hdi_and_volvo_d():
+    from extract.parse import extract_fields
+
+    assert extract_fields("Peugeot 308 1.6 BlueHDi", "").fuel == "diesel"
+    assert extract_fields("Volvo V40 1.6D2", "").fuel == "diesel"
+    assert extract_fields("Volvo XC60 D5 awd", "").fuel == "diesel"
+    assert extract_fields("Škoda Octavia 1.4 TSI", "").fuel == "petrol"

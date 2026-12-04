@@ -187,7 +187,12 @@ def _extract_fuel(title: str, description: str) -> str | None:
         return "petrol"
     if re.search(r"\b(tsi|tfsi|mpi|fsi|gdi)\b", text):
         return "petrol" if not diesel_ctx else "diesel"
-    if re.search(r"\b(tdi|cdi|dci)\b", text):
+    if re.search(r"\b(tdi|cdi|dci|hdi|bluehdi|jtd|jtdm|multijet|crdi|tdci)\b", text):
+        return "diesel"
+    # «1.6D», «2.0D4», «D5», «D2»: обозначения дизельных моторов (Volvo и др.).
+    if re.search(r"(?<![\d.,])[1-3][.,]\d\s?d\d?\b", text):
+        return "diesel"
+    if re.search(r"\bd[2-5]\b", text):
         return "diesel"
     return None
 
@@ -231,7 +236,7 @@ def _extract_volume(title: str, description: str) -> int | None:
             return _plausible(_litres_to_cc(m.group(1), m.group(2)))
 
     # 1.6 / 1,6 в заголовке и в описании, в том числе после «дизель» / diesel.
-    for m in re.finditer(r"\b([1-3])[.,](\d)\b", text):
+    for m in re.finditer(r"(?<![\d.,])([1-3])[.,](\d)(?!\d)", text):
         if _NOT_VOLUME_AFTER.match(text, m.end()):
             continue
         return _plausible(_litres_to_cc(m.group(1), m.group(2)))
