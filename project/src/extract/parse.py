@@ -54,7 +54,9 @@ _VOLUME_OBJEM = re.compile(
     r"(?:objem|obsah)\s*[:\-]?\s*(\d)[.,](\d)\b",
     re.IGNORECASE,
 )
-_VOLUME_CC = re.compile(r"(\d{3,4})\s*(?:ccm|cm3|cm³|cc)\b", re.IGNORECASE)
+_VOLUME_CC = re.compile(
+    r"(?<!\d)(\d{1,2}[ \u00a0.]\d{3}|\d{3,4})\s*(?:ccm|cm3|cm³|cc)\b", re.IGNORECASE
+)
 # 1685 без единицы. Годы 19xx и 20xx пропускаются ниже.
 _VOLUME_BARE_CC = re.compile(r"\b(\d{4})\b")
 
@@ -237,9 +239,10 @@ def _plausible(volume: int) -> int | None:
 def _extract_volume(title: str, description: str) -> int | None:
     text = f"{title} {description}"
 
-    m = _VOLUME_CC.search(text)
-    if m:
-        return _plausible(int(m.group(1)))
+    for m in _VOLUME_CC.finditer(text):
+        value = _plausible(int(re.sub(r"\D", "", m.group(1))))
+        if value is not None:
+            return value
 
     for pattern in (_VOLUME_LITRE, _VOLUME_LITRE_ALT, _VOLUME_OBJEM):
         m = pattern.search(text)

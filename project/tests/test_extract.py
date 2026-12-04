@@ -147,3 +147,13 @@ def test_fuel_czech_adjective_and_petrol_markers():
     assert extract_fields("Peugeot 5008 1.6i", "").fuel == "petrol"
     assert extract_fields("Renault Megane", "Motor 1,6 16v 81kw").fuel == "petrol"
     assert extract_fields("Škoda 1.6 TDI", "").fuel == "diesel"
+
+
+def test_volume_with_space_in_thousands():
+    from extract.parse import extract_fields
+
+    assert extract_fields("Volvo V40", "Objem: 1 560 ccm, výkon 84 kW").volume_cc == 1560
+    assert extract_fields("Peugeot 5008", "Objem 1 997 cm³").volume_cc == 1997
+    # «560 cm³» из «1 560 cm³» не должно перебивать 1.6 из заголовка
+    assert extract_fields("Peugeot 208 1.6 BlueHDi", "motor 1 560 cm³").volume_cc == 1560
+    assert extract_fields("Škoda", "motor 1598 ccm").volume_cc == 1598

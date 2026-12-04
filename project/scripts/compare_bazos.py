@@ -31,7 +31,10 @@ async def main(out):
             cards, _ = await c.search(p["brand_slug"], p["query"] or "", p["price_from"], p["price_to"], max_pages=10)
             rows = []
             for card in cards:
-                d = await c.fetch_detail(card.bazos_id, card.url)
+                try:
+                    d = await c.fetch_detail(card.bazos_id, card.url)
+                except Exception as exc:
+                    rows.append(dict(id=card.bazos_id, skipped=True, error=str(exc)[:80])); continue
                 if d.removed or d.parse_failed:
                     rows.append(dict(id=card.bazos_id, skipped=True)); continue
                 e = extract_fields(d.title, d.description)
