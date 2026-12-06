@@ -162,3 +162,24 @@ def test_absurd_price_is_dropped():
 
     assert parse_price_czk("99 999 999 999 999 Kč") is None
     assert parse_price_czk("129 900 Kč") == 129900
+
+
+def test_search_treats_404_after_first_page_as_end_of_list():
+    """Bazoš отвечает 404 на смещение за концом результата: карточки первой страницы сохраняются."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "crp" in request.url.params or request.url.path.rstrip("/").split("/")[-1].isdigit():
+            return httpx.Response(404, text="")
+        return httpx.Response(200, text=_list_page(5000, 12))
+
+    cards, _ = asyncio.run(_client(handler).search("seat", query="leon", max_pages=5))
+    assert len(cards) == 12
+
+
+def test_search_404_on_first_page_still_raises():
+    import pytest
+
+    from bazos.client import BazosError
+
+    with pytest.raises(BazosError):
+        asyncio.run(_client(lambda r: httpx.Response(404, text="")).search("seat", max_pages=5))

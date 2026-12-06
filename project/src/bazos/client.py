@@ -418,6 +418,9 @@ class BazosClient:
             url = self._search_url(brand_slug, page_offset)
             params = self._search_params(query, price_from, price_to, page_offset)
             response = await self._get(url, params=params)
+            if response.status_code == 404 and page_index > 0:
+                # Bazoš отвечает 404 на смещение за концом результата: список кончился.
+                break
             if response.status_code >= 400:
                 raise BazosError(f"HTTP {response.status_code} for {url}")
             page_cards = self.parse_list_html(response.text)
