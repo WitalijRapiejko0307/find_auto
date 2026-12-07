@@ -183,3 +183,43 @@ def test_search_404_on_first_page_still_raises():
 
     with pytest.raises(BazosError):
         asyncio.run(_client(lambda r: httpx.Response(404, text="")).search("seat", max_pages=5))
+
+
+def _card_html(n: int, top: bool) -> str:
+    marker = '<span class="velikost10"> - <span title="TOP" class="ztop">TOP</span> - [7.12. 2026]</span>' if top else ""
+    return (
+        f'<div class="inzeraty inzeratyflex"><div class="inzeratynadpis">'
+        f'<h2 class=nadpis><a href="/inzerat/{n}/auto-{n}.php">Auto {n}</a></h2>{marker}'
+        f'<div class=popis>text</div></div>'
+        f'<div class="inzeratycena"><b><span translate="no">100 000 Kč</span></b></div>'
+        f'<div class="inzeratylok">Brno<br>625 00</div></div>'
+    )
+
+
+def test_top_cards_are_marked():
+    html = "<html><body>" + _card_html(10, True) + _card_html(20, False) + "</body></html>"
+    cards = BazosClient.parse_list_html(None, html)  # type: ignore[arg-type]
+    assert [(c.bazos_id, c.is_top) for c in cards] == [(10, True), (20, False)]
+
+
+def test_top_anchor_does_not_hide_new_cards_below_it():
+    """Якорь из закреплённых (TOP) не должен останавливать обход до свежих объявлений."""
+    page = "<html><body>" + "".join(
+        [_card_html(1, True), _card_html(2, True), _card_html(900, False), _card_html(800, False)]
+    ) + "</body></html>"
+    cards, hit_anchor = asyncio.run(
+        _client(lambda r: httpx.Response(200, text=page)).search("seat", max_pages=1, stop_ids={1, 2, 3})
+    )
+    assert not hit_anchor
+    assert [c.bazos_id for c in cards] == [1, 2, 900, 800]
+
+
+def test_normal_anchor_still_stops_after_top_cards():
+    page = "<html><body>" + "".join(
+        [_card_html(1, True), _card_html(900, False), _card_html(800, False)]
+    ) + "</body></html>"
+    cards, hit_anchor = asyncio.run(
+        _client(lambda r: httpx.Response(200, text=page)).search("seat", max_pages=1, stop_ids={800})
+    )
+    assert hit_anchor
+    assert [c.bazos_id for c in cards] == [1, 900]

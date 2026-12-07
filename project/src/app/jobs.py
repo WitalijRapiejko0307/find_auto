@@ -369,6 +369,9 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                 hit = hit_result.scalar_one_or_none()
                 if hit is not None and hit.hidden:
                     continue
+                if card.is_top and hit is not None and not hit.notified:
+                    # Закреплённое объявление, которое мы уже разбирали и не присылали.
+                    continue
 
                 is_update = hit is not None and hit.notified
                 if is_update:
@@ -467,7 +470,8 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
 
                 await session.commit()
 
-            fresh_ids = [card.bazos_id for card in cards]
+            # Якоря берём только из обычных объявлений: закреплённые (TOP) не двигаются.
+            fresh_ids = [card.bazos_id for card in cards if not card.is_top]
             if old_anchors and not hit_anchor and fresh_ids:
                 next_anchors = fresh_ids[:ANCHOR_COUNT]
             else:

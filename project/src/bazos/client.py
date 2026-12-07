@@ -57,6 +57,8 @@ class ListingCard:
     zip_code: str | None
     thumbnail_url: str | None
     published_label: str | None
+    # Платное закрепление (TOP): такие объявления стоят в начале выдачи независимо от даты.
+    is_top: bool = False
 
 
 @dataclass
@@ -191,6 +193,7 @@ def parse_list_html(html: str) -> list[ListingCard]:
                 zip_code=zip_code,
                 thumbnail_url=thumbnail_url,
                 published_label=published_label,
+                is_top=block.select_one("span.ztop") is not None,
             )
         )
 
@@ -428,7 +431,8 @@ class BazosClient:
                 break
             fresh = 0
             for card in page_cards:
-                if stop_ids and card.bazos_id in stop_ids:
+                # Закреплённые (TOP) стоят выше свежих и не показывают границу «уже видели».
+                if stop_ids and not card.is_top and card.bazos_id in stop_ids:
                     hit_anchor = True
                     break
                 if card.bazos_id not in seen_ids:

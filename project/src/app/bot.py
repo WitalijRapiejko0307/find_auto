@@ -421,7 +421,15 @@ async def cmd_watches(message: Message) -> None:
     for watch, listing in rows:
         price = listing.price_czk if listing.price_czk is not None else "?"
         lines.append(f"{listing.bazos_id}: {listing.title[:60]} — {price} Kč")
-    await message.answer("\n".join(lines) + "\n\nСнять: /unwatch")
+    chunk: list[str] = []
+    size = 0
+    for line in lines:
+        if size + len(line) > 3500 and chunk:
+            await message.answer("\n".join(chunk))
+            chunk, size = [], 0
+        chunk.append(line)
+        size += len(line) + 1
+    await message.answer("\n".join(chunk) + "\n\nСнять: /unwatch")
 
 
 @router.message(Command("unwatch"))
