@@ -457,7 +457,11 @@ class BazosClient:
             url = _absolute_url(url) or url
 
         response = await self._get(url)
-        if response.status_code in (404, 410):
+        # Снятое объявление Bazoš перенаправляет (301) на список раздела, а не на страницу.
+        redirected_away = bool(response.history) and not re.search(
+            r"/inzerat/\d+", response.url.path
+        )
+        if response.status_code in (404, 410) or redirected_away:
             return ListingDetail(
                 bazos_id=bazos_id,
                 url=url,

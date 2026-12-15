@@ -223,3 +223,15 @@ def test_normal_anchor_still_stops_after_top_cards():
     )
     assert hit_anchor
     assert [c.bazos_id for c in cards] == [1, 900]
+
+
+def test_redirect_to_section_list_means_listing_removed():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.startswith("/inzerat/"):
+            return httpx.Response(301, headers={"location": "https://auto.bazos.cz/inzeraty/volvo-c30/"})
+        return httpx.Response(200, text=_list_page(5000, 3))
+
+    detail = asyncio.run(
+        _client(handler).fetch_detail(226109397, "https://auto.bazos.cz/inzerat/226109397/volvo-c30.php")
+    )
+    assert detail.removed
