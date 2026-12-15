@@ -24,7 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app import jobs
-from app.models import Base, Listing, Search, SearchHit, User
+from app.models import Base, Listing, Search, SearchHit, User, Watch
 from bazos.client import BazosBlocked, ListingCard, ListingDetail
 from pricing import customs
 
@@ -150,17 +150,64 @@ def test_first_pass_sends_only_matching_and_second_pass_does_not_repeat():
     assert "hlokalita" not in (bazos.search_kwargs or {})
 
 
-def test_price_change_sends_update_and_deletes_previous_card():
+async def _watch(factory, bazos_id, price):
+    async with factory() as s:
+        user = (await s.execute(select(User))).scalars().first()
+        s.add(Watch(user_id=user.id, bazos_id=bazos_id, last_price_czk=price, active=True))
+        await s.commit()
+
+
+async def _active_watches(factory):
+    async with factory() as s:
+        return (await s.execute(select(Watch).where(Watch.active.is_(True)))).scalars().all()
+
+
+def test_price_change_of_unwatched_card_is_not_resent():
     bot, bazos = FakeBot(), FakeBazos({1001: dict(GOOD)})
 
     async def scenario(factory):
         await jobs.scan_searches_once(bot, bazos, None)
         assert len(bot.sent) == 1
         bazos.ads[1001]["price"] = 230_000
+        calls = len(bazos.detail_calls)
         await jobs.scan_searches_once(bot, bazos, None)
+        assert len(bot.sent) == 1
+        assert len(bazos.detail_calls) == calls
+
+    _run(scenario)
+
+
+def test_watched_card_price_change_up_or_down_sends_update_with_two_buttons():
+    bot, bazos = FakeBot(), FakeBazos({1001: dict(GOOD)})
+
+    async def scenario(factory):
+        await jobs.scan_searches_once(bot, bazos, None)
+        await _watch(factory, 1001, 250_000)
+        bazos.ads[1001]["price"] = 260_000  # рост тоже показываем
+        await jobs.scan_watches_once(bot, bazos, None)
         assert len(bot.sent) == 2
-        assert "Обновление" in bot.sent[1][2]
+        assert "250000 → 260000" in bot.sent[1][2]
         assert bot.deleted == [101]
+        bazos.ads[1001]["price"] = 259_900  # даже небольшое снижение
+        await jobs.scan_watches_once(bot, bazos, None)
+        assert len(bot.sent) == 3
+        await jobs.scan_watches_once(bot, bazos, None)  # без изменений тишина
+        assert len(bot.sent) == 3
+
+    _run(scenario)
+
+
+def test_watched_card_text_change_and_removal():
+    bot, bazos = FakeBot(), FakeBazos({1001: dict(GOOD)})
+
+    async def scenario(factory):
+        await jobs.scan_searches_once(bot, bazos, None)
+        await _watch(factory, 1001, 250_000)
+        bazos.ads[1001]["description"] = GOOD["description"] + ", nové rozvody"
+        await jobs.scan_watches_once(bot, bazos, None)
+        assert len(bot.sent) == 2
+        assert "заголовок или описание" in bot.sent[1][2]
+        assert len(await _active_watches(factory)) == 1
 
     _run(scenario)
 
@@ -170,6 +217,7 @@ def test_translation_is_kept_when_text_is_unchanged():
 
     async def scenario(factory):
         await jobs.scan_searches_once(bot, bazos, None)
+        await _watch(factory, 1001, 250_000)
         async with factory() as s:
             first = (await s.get(Listing, 1001)).translation
         assert first
@@ -178,7 +226,7 @@ def test_translation_is_kept_when_text_is_unchanged():
         real = jobs.translate_cs_ru
         jobs.translate_cs_ru = lambda *a, **k: calls.append(1) or real(*a, **k)
         try:
-            await jobs.scan_searches_once(bot, bazos, None)
+            await jobs.scan_watches_once(bot, bazos, None)
         finally:
             jobs.translate_cs_ru = real
         assert calls == []

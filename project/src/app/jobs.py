@@ -268,18 +268,9 @@ async def _notify_card(
     chat_id: int,
     listing: Listing,
     search_id: int,
-    *,
-    previous_message_id: int | None,
-    is_update: bool,
 ) -> Message | None:
-    if not is_update:
-        extra = _NEW_CARD
-    elif await _drop_previous_card(bot, chat_id, previous_message_id):
-        extra = _UPDATE_DELETED
-    else:
-        extra = _UPDATE_KEPT
     return await send_listing_notification(
-        bot, chat_id, listing, search_id, extra=extra
+        bot, chat_id, listing, search_id, extra=_NEW_CARD
     )
 
 
@@ -367,76 +358,42 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                     )
                 )
                 hit = hit_result.scalar_one_or_none()
-                if hit is not None and hit.hidden:
+                if hit is not None and (hit.hidden or hit.notified):
+                    # Скрытые и уже присланные не перепроверяем: следим только за
+                    # объявлениями, где вы нажали «Интересно» (см. scan_watches_once).
                     continue
                 if card.is_top and hit is not None and not hit.notified:
                     # Закреплённое объявление, которое мы уже разбирали и не присылали.
                     continue
 
-                is_update = hit is not None and hit.notified
-                if is_update:
-                    existing = await session.get(Listing, card.bazos_id)
-                    if existing is None:
-                        continue
-                    price_differs = (
-                        card.price_czk is not None and card.price_czk != existing.price_czk
-                    )
-                    title_differs = bool(card.title) and card.title != existing.title
-                    # Сниппет в списке обрезан, поэтому текст сравнивать с ним нельзя:
-                    # об изменении текста узнаём по загруженной карточке.
-                    usd_retry = existing.usd_net is None and any(
-                        key in (existing.price_note or "")
-                        for key in ("volume", "exchange rate")
-                    )
-                    if not price_differs and not title_differs and not usd_retry:
-                        continue
-                    try:
-                        detail = await bazos.fetch_detail(card.bazos_id, card.url)
-                    except BazosBlocked:
-                        await session.commit()
-                        return False
-                    except Exception:
-                        logger.exception("fetch_detail %s", card.bazos_id)
-                        continue
-                    changed = _listing_changed(existing, detail)
-                    try:
-                        listing = await process_listing_from_detail(session, http, detail)
-                    except Exception:
-                        logger.exception("process listing %s", card.bazos_id)
-                        await session.rollback()
-                        continue
-                    if not changed:
-                        await session.commit()
-                        continue
-                else:
-                    try:
-                        detail = await bazos.fetch_detail(card.bazos_id, card.url)
-                    except BazosBlocked:
-                        await session.commit()
-                        return False
-                    except Exception:
-                        logger.exception("fetch_detail %s", card.bazos_id)
-                        continue
-                    try:
-                        listing = await process_listing_from_detail(session, http, detail)
-                    except Exception:
-                        logger.exception("process listing %s", card.bazos_id)
-                        await session.rollback()
-                        continue
-                    if (
-                        hit is None
-                        and search.max_usd is not None
-                        and listing.usd_net is None
-                        and RATE_UNAVAILABLE in (listing.price_note or "")
-                    ):
-                        # Временный сбой курсов: объявление не теряем, разберём в
-                        # следующем проходе.
-                        await session.commit()
-                        continue
-                    if hit is None:
-                        hit = SearchHit(search_id=search.id, bazos_id=listing.bazos_id)
-                        session.add(hit)
-                        await session.flush()
+                try:
+                    detail = await bazos.fetch_detail(card.bazos_id, card.url)
+                except BazosBlocked:
+                    await session.commit()
+                    return False
+                except Exception:
+                    logger.exception("fetch_detail %s", card.bazos_id)
+                    continue
+                try:
+                    listing = await process_listing_from_detail(session, http, detail)
+                except Exception:
+                    logger.exception("process listing %s", card.bazos_id)
+                    await session.rollback()
+                    continue
+                if (
+                    hit is None
+                    and search.max_usd is not None
+                    and listing.usd_net is None
+                    and RATE_UNAVAILABLE in (listing.price_note or "")
+                ):
+                    # Временный сбой курсов: объявление не теряем, разберём в
+                    # следующем проходе.
+                    await session.commit()
+                    continue
+                if hit is None:
+                    hit = SearchHit(search_id=search.id, bazos_id=listing.bazos_id)
+                    session.add(hit)
+                    await session.flush()
 
                 if not listing_matches_search(listing, search):
                     await session.commit()
@@ -449,8 +406,6 @@ async def scan_searches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClie
                         user.telegram_id,
                         listing,
                         search.id,
-                        previous_message_id=hit.telegram_message_id,
-                        is_update=is_update,
                     )
                 except Exception:
                     logger.exception("notify user %s", user.telegram_id)
@@ -503,6 +458,9 @@ async def scan_watches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClien
             if listing is None:
                 continue
             url = listing.url
+            old_title = listing.title or ""
+            old_description = listing.description or ""
+            old_listing_price = listing.price_czk
 
         try:
             detail = await bazos.fetch_detail(watch.bazos_id, url)
@@ -545,72 +503,83 @@ async def scan_watches_once(bot: Bot, bazos: BazosClient, http: httpx.AsyncClien
                 await session.commit()
                 continue
 
-            old_price = watch.last_price_czk
+            old_price = (
+                watch.last_price_czk if watch.last_price_czk is not None else old_listing_price
+            )
             new_price = listing.price_czk
-            if new_price is None:
+            price_changed = (
+                new_price is not None and old_price is not None and new_price != old_price
+            )
+            text_changed = (listing.title or "") != old_title or (
+                listing.description or ""
+            ) != old_description
+
+            if not price_changed and not text_changed:
+                if new_price is not None:
+                    watch.last_price_czk = new_price
                 await session.commit()
                 continue
 
-            if old_price is not None and new_price < old_price:
-                drop = old_price - new_price
-                pct = (drop / old_price) * 100.0
-                if (
-                    drop >= settings.price_drop_min_czk
-                    and pct >= settings.price_drop_min_percent
-                ):
-                    if await record_notification(
-                        session,
-                        watch.user_id,
-                        watch.bazos_id,
-                        NotificationKind.drop.value,
-                        new_price,
-                    ):
-                        previous_id = watch.telegram_message_id
-                        hit_rows = await session.execute(
-                            select(SearchHit)
-                            .join(Search, SearchHit.search_id == Search.id)
-                            .where(
-                                Search.user_id == watch.user_id,
-                                SearchHit.bazos_id == watch.bazos_id,
-                            )
-                        )
-                        related_hits = list(hit_rows.scalars().all())
-                        if previous_id is None:
-                            for related in related_hits:
-                                if related.telegram_message_id is not None:
-                                    previous_id = related.telegram_message_id
-                                    break
-                        await ensure_translation(listing)
-                        price_line = f"Снижение цены: {old_price} → {new_price} Kč"
-                        if previous_id is None:
-                            extra = price_line
-                        elif await _drop_previous_card(
-                            bot, user.telegram_id, previous_id  # type: ignore[arg-type]
-                        ):
-                            extra = f"{_UPDATE_DELETED}\n{price_line}"
-                        else:
-                            extra = f"{_UPDATE_KEPT}\n{price_line}"
-                        try:
-                            sent = await send_listing_notification(
-                                bot,
-                                user.telegram_id,  # type: ignore[union-attr]
-                                listing,
-                                0,
-                                extra=extra,
-                            )
-                        except Exception:
-                            logger.exception("drop notify %s", watch.bazos_id)
-                        else:
-                            if sent is not None:
-                                watch.telegram_message_id = sent.message_id
-                                for related in related_hits:
-                                    related.telegram_message_id = sent.message_id
-                    watch.last_price_czk = new_price
-                elif new_price != old_price:
-                    watch.last_price_czk = new_price
-            elif old_price is None:
-                watch.last_price_czk = new_price
+            change_lines = []
+            if price_changed:
+                change_lines.append(f"Цена: {old_price} → {new_price} Kč")
+            if text_changed:
+                change_lines.append("Изменились заголовок или описание.")
+            change_text = "\n".join(change_lines)
+            if price_changed:
+                kind = (
+                    NotificationKind.drop.value
+                    if new_price < old_price
+                    else NotificationKind.rise.value
+                )
+            else:
+                kind = NotificationKind.change.value
+            # Запись нужна для истории, повторный показ она не блокирует.
+            await record_notification(
+                session, watch.user_id, watch.bazos_id, kind, new_price
+            )
 
+            previous_id = watch.telegram_message_id
+            hit_rows = await session.execute(
+                select(SearchHit)
+                .join(Search, SearchHit.search_id == Search.id)
+                .where(
+                    Search.user_id == watch.user_id,
+                    SearchHit.bazos_id == watch.bazos_id,
+                )
+            )
+            related_hits = list(hit_rows.scalars().all())
+            if previous_id is None:
+                for related in related_hits:
+                    if related.telegram_message_id is not None:
+                        previous_id = related.telegram_message_id
+                        break
+            await ensure_translation(listing)
+            if previous_id is None:
+                extra = f"Изменения в отслеживаемом объявлении:\n{change_text}"
+            elif await _drop_previous_card(
+                bot, user.telegram_id, previous_id  # type: ignore[arg-type]
+            ):
+                extra = f"{_UPDATE_DELETED}\n{change_text}"
+            else:
+                extra = f"{_UPDATE_KEPT}\n{change_text}"
+            try:
+                sent = await send_listing_notification(
+                    bot,
+                    user.telegram_id,  # type: ignore[union-attr]
+                    listing,
+                    0,
+                    extra=extra,
+                )
+            except Exception:
+                logger.exception("change notify %s", watch.bazos_id)
+            else:
+                if sent is not None:
+                    watch.telegram_message_id = sent.message_id
+                    for related in related_hits:
+                        related.telegram_message_id = sent.message_id
+            if new_price is not None:
+                watch.last_price_czk = new_price
             await session.commit()
     return True
 

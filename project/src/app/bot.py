@@ -507,21 +507,32 @@ async def cb_hide(query: CallbackQuery) -> None:
 
     async with async_session_factory() as session:
         user = await get_or_create_user(session, query.from_user.id)
-        search = await session.get(Search, search_id)
-        if search is None or search.user_id != user.id:
-            await query.answer("Нет доступа.", show_alert=True)
-            return
-        result = await session.execute(
-            select(SearchHit).where(
-                SearchHit.search_id == search_id,
-                SearchHit.bazos_id == bazos_id,
-            )
+        if search_id > 0:
+            search = await session.get(Search, search_id)
+            if search is None or search.user_id != user.id:
+                await query.answer("Нет доступа.", show_alert=True)
+                return
+        # Скрыть значит: больше не показывать это объявление ни по одному поиску
+        # и снять слежение, если оно было.
+        hits = await session.execute(
+            select(SearchHit)
+            .join(Search, SearchHit.search_id == Search.id)
+            .where(Search.user_id == user.id, SearchHit.bazos_id == bazos_id)
         )
-        hit = result.scalar_one_or_none()
-        if hit:
+        for hit in hits.scalars().all():
             hit.hidden = True
             hit.telegram_message_id = None
-            await session.commit()
+        watches = await session.execute(
+            select(Watch).where(
+                Watch.user_id == user.id,
+                Watch.bazos_id == bazos_id,
+                Watch.active.is_(True),
+            )
+        )
+        for watch in watches.scalars().all():
+            watch.active = False
+            watch.telegram_message_id = None
+        await session.commit()
     await query.answer("Скрыто.")
     if query.message is not None:
         try:
@@ -531,13 +542,11 @@ async def cb_hide(query: CallbackQuery) -> None:
 
 
 def listing_notify_keyboard(search_id: int, bazos_id: int) -> InlineKeyboardMarkup:
-    row = [InlineKeyboardButton(text="Интересно", callback_data=f"watch:{bazos_id}")]
-    if search_id > 0:
-        row.append(
-            InlineKeyboardButton(
-                text="Скрыть", callback_data=f"hide:{search_id}:{bazos_id}"
-            )
-        )
+    # search_id 0 — повторный показ отслеживаемого объявления: «Скрыть» снимает слежение.
+    row = [
+        InlineKeyboardButton(text="Интересно", callback_data=f"watch:{bazos_id}"),
+        InlineKeyboardButton(text="Скрыть", callback_data=f"hide:{search_id}:{bazos_id}"),
+    ]
     return InlineKeyboardMarkup(inline_keyboard=[row])
 
 

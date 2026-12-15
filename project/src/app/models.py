@@ -150,6 +150,8 @@ class Watch(Base):
 class NotificationKind(str, enum.Enum):
     new = "new"
     drop = "drop"
+    rise = "rise"
+    change = "change"
     removed = "removed"
 
 
